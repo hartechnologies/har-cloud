@@ -21,6 +21,24 @@ function AuthPanel({ onClose }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
+  async function resendConfirmation() {
+    setBusy(true); setMessage(''); setError('');
+    try {
+      if (!supabaseReady) throw new Error('Supabase is not configured.');
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: window.location.origin }
+      });
+      if (error) throw error;
+      setMessage('A new confirmation email has been requested. Check your inbox and spam folder.');
+    } catch (err) {
+      setError(err.message || 'Could not resend the confirmation email. Please try again later.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit(e) {
     e.preventDefault(); setBusy(true); setMessage(''); setError('');
     try {
@@ -55,6 +73,7 @@ function AuthPanel({ onClose }) {
         {mode !== 'reset' && <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} autoComplete={mode==='signup'?'new-password':'current-password'} placeholder="At least 8 characters"/></label>}
         {error && <div className="notice error"><AlertCircle size={16}/>{error}</div>}
         {message && <div className="notice success"><CheckCircle2 size={16}/>{message}</div>}
+        {mode === 'signin' && /email not confirmed/i.test(error) && <button type="button" className="secondary" disabled={busy} onClick={resendConfirmation}>Resend confirmation email</button>}
         <button className="primary full" disabled={busy}>{busy ? 'Please wait…' : mode==='signup'?'Create account':mode==='reset'?'Send reset email':'Sign in'} <ArrowRight size={16}/></button>
       </form>
       <div className="auth-links">
