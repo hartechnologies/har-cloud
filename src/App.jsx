@@ -253,7 +253,7 @@ function App() {
 
     <footer className="site-footer"><div className="wrap footer-main"><div><Brand/><p>Powering Your Digital World.</p></div><div className="footer-links"><div><b>PLATFORM</b><a href="#services">Services</a><a href="#platform">Customer workspace</a><a href="#insights">Field notes</a></div><div><b>COMPANY</b><a href="#about">About H.A.R. CLOUD</a><a href="#faq">FAQs</a><button onClick={()=>openAuth('signin')}>Customer login</button></div><div><b>ACCOUNT</b><button onClick={()=>openAuth('signup')}>Create account</button><button onClick={()=>openAuth('signin')}>Support portal</button></div></div></div><div className="wrap footer-bottom"><span>© {new Date().getFullYear()} H.A.R. CLOUD. All rights reserved.</span><span>INDEPENDENT PLATFORM · POWERING YOUR DIGITAL WORLD</span></div></footer>
 
-    {authOpen&&<AuthPanel key={authMode} onClose={()=>setAuthOpen(false)} initialMode={authMode}/>}
+    {authOpen&&<AuthPanel key={authMode} onClose={()=>setAuthOpen(false)} initialMode={authMode}/ >}
     {activeArticle&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setActiveArticle(null)}}><section className="article-modal"><button className="modal-close" onClick={()=>setActiveArticle(null)} aria-label="Close article"><X size={20}/></button><span className="section-index">{activeArticle.category} · {activeArticle.read}</span><h2>{activeArticle.title}</h2><p>{activeArticle.summary}</p><h3>Keep in mind</h3><ul>{activeArticle.points.map(p=><li key={p}>{p}</li>)}</ul><button className="primary" onClick={()=>setActiveArticle(null)}>Back to field notes <ArrowRight size={16}/></button></section></div>}
   </main>;
 }
