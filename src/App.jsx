@@ -1,15 +1,45 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Cloud, Globe2, Server, ShieldCheck, Zap, Menu, LogIn, LogOut, LayoutDashboard, LifeBuoy, Plus, X, CircleHelp, LockKeyhole, UserRound, CheckCircle2, AlertCircle } from 'lucide-react';
+import {
+  ArrowRight, ArrowUpRight, Cloud, Globe2, Server, ShieldCheck, Zap, Menu, LogIn,
+  LogOut, LayoutDashboard, LifeBuoy, Plus, X, CircleHelp, LockKeyhole, UserRound,
+  CheckCircle2, AlertCircle, Database, Gauge, Code2, Cpu, Mail, Sparkles,
+  ChevronDown, BookOpen, Layers3, Headphones, Network, Activity, HardDrive,
+  BadgeCheck, Rocket, TerminalSquare, ExternalLink
+} from 'lucide-react';
 import { supabase, supabaseReady } from './lib/supabase.js';
 
+const SITE_URL = 'https://har-cloud.vercel.app';
+
 const services = [
-  { icon: Globe2, title: 'Domain Registration', text: 'Find and manage the domain name that gives your brand a home online.' },
-  { icon: Server, title: 'Web Hosting', text: 'A dependable foundation for websites, business pages and online projects.' },
-  { icon: Cloud, title: 'Cloud & VPS', text: 'Flexible virtual server solutions designed to grow with your workload.' },
+  { icon: Globe2, number: '01', title: 'Domains', text: 'Give your brand a memorable home. Domain discovery, registration and DNS management in one clear workflow.', tags: ['Registration', 'DNS', 'Transfers'] },
+  { icon: Server, number: '02', title: 'Web hosting', text: 'A dependable home for business websites, portfolios, stores and the ideas you are ready to publish.', tags: ['Websites', 'Email-ready', 'SSL'] },
+  { icon: Cloud, number: '03', title: 'Cloud & VPS', text: 'Flexible virtual server foundations for applications, development environments and growing workloads.', tags: ['Virtual servers', 'Scaling', 'Control'] },
+];
+
+const capabilities = [
+  { icon: LayoutDashboard, title: 'One customer workspace', text: 'A single place to review your account, services, orders and support requests.' },
+  { icon: ShieldCheck, title: 'Security-minded by design', text: 'Protected account access, controlled permissions and safer operational defaults.' },
+  { icon: Activity, title: 'Clear service visibility', text: 'Understand what you own, what is active and what needs your attention.' },
+  { icon: Headphones, title: 'Human support workflows', text: 'A structured support area designed to keep customer conversations organised.' },
+  { icon: Network, title: 'Connected infrastructure', text: 'A platform designed to connect domain, hosting and server providers as they are onboarded.' },
+  { icon: Gauge, title: 'Built to grow', text: 'A modular foundation that can expand as the service catalogue and operations mature.' },
+];
+
+const articles = [
+  { category: 'DOMAIN GUIDE', title: 'Choosing a domain name that can grow with your brand', read: '5 MIN READ', theme: 'domain-art', icon: Globe2, summary: 'A practical checklist for choosing a name that is memorable, clear and ready for the next stage of your business.', points: ['Keep it easy to say and spell.', 'Choose a name that leaves room for your business to grow.', 'Check spelling, brand conflicts and renewal terms before registering.'] },
+  { category: 'HOSTING BASICS', title: 'What should you look for in a web hosting plan?', read: '6 MIN READ', theme: 'hosting-art', icon: Server, summary: 'Understand the essentials behind a reliable hosting choice without getting lost in technical jargon.', points: ['Compare storage, bandwidth and resource limits.', 'Check backups, SSL, support and migration options.', 'Choose a plan based on your actual website needs.'] },
+  { category: 'CLOUD EXPLAINED', title: 'Shared hosting, VPS and cloud servers explained', read: '7 MIN READ', theme: 'cloud-art', icon: Cpu, summary: 'A simple guide to the differences between common hosting options and when each may make sense.', points: ['Shared hosting is a simple starting point for many sites.', 'A VPS provides a more isolated environment and greater control.', 'Cloud infrastructure can offer flexible scaling when configured well.'] },
+];
+
+const faqs = [
+  { q: 'What is H.A.R. CLOUD?', a: 'H.A.R. CLOUD is an independent cloud-services platform being built around domain services, web hosting, cloud/VPS solutions and a customer workspace. It operates separately from H.A.R. Technologies.' },
+  { q: 'Can I register a domain or buy hosting today?', a: 'The website and customer-account foundation are online. Live domain registration, hosting activation and VPS provisioning are not enabled until the relevant providers, commercial terms and integrations have been connected and tested.' },
+  { q: 'Can I create a customer account?', a: 'Yes. You can create an account using your email address. If email confirmation is enabled, open the confirmation link on the H.A.R. CLOUD website—not a localhost address.' },
+  { q: 'How do I get help?', a: 'Sign in to the customer portal and use the Support area to open a ticket. Support ticket access is available to authenticated customers.' },
 ];
 
 function Brand() {
-  return <a className="brand" href="#" aria-label="H.A.R. CLOUD home"><span className="brand-mark"><Cloud size={22}/></span><span>H.A.R.<b>CLOUD</b></span></a>;
+  return <a className="brand" href="#top" aria-label="H.A.R. CLOUD home"><span className="brand-mark"><Cloud size={21}/></span><span>H.A.R.<b>CLOUD</b></span></a>;
 }
 
 function AuthPanel({ onClose }) {
@@ -24,37 +54,38 @@ function AuthPanel({ onClose }) {
   async function resendConfirmation() {
     setBusy(true); setMessage(''); setError('');
     try {
-      if (!supabaseReady) throw new Error('Supabase is not configured.');
+      if (!supabaseReady) throw new Error('Customer authentication is not configured.');
       const { error } = await supabase.auth.resend({
         type: 'signup',
         email,
-        options: { emailRedirectTo: window.location.origin }
+        options: { emailRedirectTo: SITE_URL }
       });
       if (error) throw error;
-      setMessage('A new confirmation email has been requested. Check your inbox and spam folder.');
+      setMessage('A new confirmation email has been requested. Open the link on this H.A.R. CLOUD website. Check your inbox and spam folder.');
     } catch (err) {
       setError(err.message || 'Could not resend the confirmation email. Please try again later.');
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
 
   async function submit(e) {
     e.preventDefault(); setBusy(true); setMessage(''); setError('');
     try {
-      if (!supabaseReady) throw new Error('Supabase is not configured yet. Add the project URL and publishable key to your deployment environment.');
+      if (!supabaseReady) throw new Error('Customer authentication is not configured. Please contact support.');
       if (mode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name } } });
+        const { data, error } = await supabase.auth.signUp({
+          email, password,
+          options: { data: { full_name: name }, emailRedirectTo: SITE_URL }
+        });
         if (error) throw error;
-        setMessage(data.session ? 'Your account is ready. You can open your dashboard.' : 'Account created. Check your email to confirm your address, then sign in.');
+        setMessage(data.session ? 'Your account is ready. You can open your customer workspace.' : 'Account created. Check your email, then open the confirmation link on har-cloud.vercel.app.');
       } else if (mode === 'signin') {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         onClose();
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL });
         if (error) throw error;
-        setMessage('If an account exists for this address, a password reset email has been sent.');
+        setMessage('If an account exists for this address, a password reset email has been sent. Open it on the H.A.R. CLOUD website.');
       }
     } catch (err) { setError(err.message || 'Something went wrong. Please try again.'); }
     finally { setBusy(false); }
@@ -64,21 +95,22 @@ function AuthPanel({ onClose }) {
     <section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
       <button className="modal-close" onClick={onClose} aria-label="Close"><X size={20}/></button>
       <div className="service-icon"><LockKeyhole size={22}/></div>
-      <div className="eyebrow">CUSTOMER PORTAL</div>
+      <div className="eyebrow">CUSTOMER WORKSPACE</div>
       <h2 id="auth-title">{mode === 'signup' ? 'Create your account' : mode === 'reset' ? 'Reset your password' : 'Welcome back'}</h2>
-      <p className="muted">{mode === 'signup' ? 'Create an account to manage your services and support requests.' : 'Secure access to your H.A.R. CLOUD customer area.'}</p>
+      <p className="muted">{mode === 'signup' ? 'One secure place for your H.A.R. CLOUD services and support.' : 'Secure access to your H.A.R. CLOUD customer area.'}</p>
       <form onSubmit={submit} className="auth-form">
         {mode === 'signup' && <label>Full name<input value={name} onChange={e=>setName(e.target.value)} required autoComplete="name" placeholder="Your name"/></label>}
         <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email" placeholder="you@example.com"/></label>
         {mode !== 'reset' && <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} autoComplete={mode==='signup'?'new-password':'current-password'} placeholder="At least 8 characters"/></label>}
         {error && <div className="notice error"><AlertCircle size={16}/>{error}</div>}
         {message && <div className="notice success"><CheckCircle2 size={16}/>{message}</div>}
-        {mode === 'signin' && /email not confirmed/i.test(error) && <button type="button" className="secondary" disabled={busy} onClick={resendConfirmation}>Resend confirmation email</button>}
+        {mode === 'signin' && /email not confirmed/i.test(error) && <button type="button" className="secondary resend-link" disabled={busy} onClick={resendConfirmation}>Resend confirmation email</button>}
         <button className="primary full" disabled={busy}>{busy ? 'Please wait…' : mode==='signup'?'Create account':mode==='reset'?'Send reset email':'Sign in'} <ArrowRight size={16}/></button>
       </form>
       <div className="auth-links">
         {mode==='signin' ? <><button onClick={()=>{setMode('signup');setError('');setMessage('')}}>Create an account</button><button onClick={()=>{setMode('reset');setError('');setMessage('')}}>Forgot password?</button></> : <button onClick={()=>{setMode('signin');setError('');setMessage('')}}>Back to sign in</button>}
       </div>
+      <p className="auth-redirect-note">Email links return to the H.A.R. CLOUD production website.</p>
     </section>
   </div>;
 }
@@ -114,13 +146,9 @@ function Dashboard({ session, onSignOut }) {
 
   async function createTicket(e) {
     e.preventDefault(); setFeedback('');
-    const { data, error } = await supabase.from('support_tickets').insert({
-      customer_id:session.user.id, subject, category
-    }).select('id').single();
+    const { data, error } = await supabase.from('support_tickets').insert({ customer_id:session.user.id, subject, category }).select('id').single();
     if(error){setFeedback(error.message);return;}
-    const { error: messageError } = await supabase.from('support_ticket_messages').insert({
-      ticket_id:data.id, sender_id:session.user.id, message:ticketMessage
-    });
+    const { error: messageError } = await supabase.from('support_ticket_messages').insert({ ticket_id:data.id, sender_id:session.user.id, message:ticketMessage });
     if(messageError) setFeedback('Ticket opened, but your message could not be attached: '+messageError.message);
     else setFeedback('Support ticket created successfully.');
     setSubject('');setTicketMessage('');setShowTicket(false);load();
@@ -133,8 +161,8 @@ function Dashboard({ session, onSignOut }) {
       <header className="portal-top"><div><div className="eyebrow">H.A.R. CLOUD / CUSTOMER PORTAL</div><h1>{tabs.find(t=>t.id===activeTab)?.label}</h1></div><div className="account-email">{session.user.email}</div></header>
       {feedback && <div className="notice success"><CheckCircle2 size={16}/>{feedback}</div>}
       {loading ? <div className="loading">Loading your account…</div> : <>
-        {activeTab==='overview' && <><div className="welcome-card"><div><div className="eyebrow">YOUR ACCOUNT</div><h2>Welcome{profile?.full_name ? ', '+profile.full_name.split(' ')[0] : ''}.</h2><p>Manage your services and get help from the H.A.R. CLOUD team.</p></div><div className="welcome-cloud"><Cloud size={48}/></div></div><div className="stats-grid"><div className="stat-card"><span>Orders</span><b>{orders.length}</b><small>Recent orders</small></div><div className="stat-card"><span>Services</span><b>{servicesList.length}</b><small>Hosting services</small></div><div className="stat-card"><span>Support tickets</span><b>{tickets.length}</b><small>Recent requests</small></div></div><div className="panel"><div className="panel-head"><h3>Recent orders</h3><button onClick={()=>setActiveTab('services')}>View services <ArrowRight size={15}/></button></div>{orders.length ? <DataRows rows={orders} type="orders"/> : <Empty text="No orders yet. Available plans and checkout will appear here once provider pricing and payment processing are connected."/>}</div></>}
-        {activeTab==='services' && <div className="panel"><div className="panel-head"><h3>Your hosting services</h3></div>{servicesList.length ? <DataRows rows={servicesList} type="services"/> : <Empty text="You do not have any hosting services yet. H.A.R. CLOUD provisioning will be enabled after hosting-provider integration."/>}</div>}
+        {activeTab==='overview' && <><div className="welcome-card"><div><div className="eyebrow">YOUR ACCOUNT</div><h2>Welcome{profile?.full_name ? ', '+profile.full_name.split(' ')[0] : ''}.</h2><p>Manage your services and get help from the H.A.R. CLOUD team.</p></div><div className="welcome-cloud"><Cloud size={48}/></div></div><div className="stats-grid"><div className="stat-card"><span>Orders</span><b>{orders.length}</b><small>Recent orders</small></div><div className="stat-card"><span>Services</span><b>{servicesList.length}</b><small>Hosting services</small></div><div className="stat-card"><span>Support tickets</span><b>{tickets.length}</b><small>Recent requests</small></div></div><div className="panel"><div className="panel-head"><h3>Recent orders</h3><button onClick={()=>setActiveTab('services')}>View services <ArrowRight size={15}/></button></div>{orders.length ? <DataRows rows={orders} type="orders"/> : <Empty text="No orders yet. Live checkout will appear here after payment and provider integrations are enabled."/>}</div></>}
+        {activeTab==='services' && <div className="panel"><div className="panel-head"><h3>Your hosting services</h3></div>{servicesList.length ? <DataRows rows={servicesList} type="services"/> : <Empty text="You do not have any hosting services yet. Provider-backed provisioning is being prepared."/>}</div>}
         {activeTab==='tickets' && <div className="panel"><div className="panel-head"><h3>Support requests</h3><button className="primary small" onClick={()=>setShowTicket(true)}><Plus size={15}/> New ticket</button></div>{tickets.length ? <DataRows rows={tickets} type="tickets"/> : <Empty text="No support requests yet. Open a ticket if you need assistance."/>}</div>}
       </>}
       <div className="portal-foot">H.A.R. CLOUD · Powering Your Digital World.</div>
@@ -148,26 +176,77 @@ function DataRows({rows,type}) {
 }
 function Empty({text}) { return <div className="empty"><CircleHelp size={24}/><p>{text}</p></div>; }
 
+function ArticleCard({article,onOpen}) {
+  const Icon=article.icon;
+  return <button className="article-card" onClick={()=>onOpen(article)}><div className={'article-art '+article.theme}><div className="art-grid"/><div className="art-orbit"/><div className="art-icon"><Icon size={34}/></div><span className="art-label">H.A.R. CLOUD / FIELD NOTES</span></div><div className="article-copy"><span className="article-category">{article.category} · {article.read}</span><h3>{article.title}</h3><span className="article-more">Read the guide <ArrowUpRight size={15}/></span></div></button>;
+}
+
 function App() {
   const [session, setSession] = useState(null);
   const [authOpen, setAuthOpen] = useState(false);
-  const [authChecked, setAuthChecked] = useState(false);
-  const [configError, setConfigError] = useState('');
+  const [authMode, setAuthMode] = useState('signin');
+  const [activeArticle, setActiveArticle] = useState(null);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [openFaq, setOpenFaq] = useState(0);
+
   useEffect(()=>{
-    if(!supabaseReady){setAuthChecked(true);setConfigError('Customer login is ready in the code, but deployment still needs the Supabase environment variables.');return;}
-    supabase.auth.getSession().then(({data})=>{setSession(data.session);setAuthChecked(true);});
+    if(!supabaseReady) return;
+    supabase.auth.getSession().then(({data})=>setSession(data.session));
     const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>setSession(next));
     return ()=>subscription.unsubscribe();
   },[]);
+
+  function openAuth(mode='signin') { setAuthMode(mode); setAuthOpen(true); setMobileMenu(false); }
   async function signOut(){await supabase.auth.signOut();setSession(null);}
   if(session) return <Dashboard session={session} onSignOut={signOut}/>;
-  return <main>
-    <header className="nav wrap"><Brand/><nav><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact</a></nav><button className="nav-cta" onClick={()=>setAuthOpen(true)}><LogIn size={16}/> Customer login</button><button className="menu" aria-label="Customer login" onClick={()=>setAuthOpen(true)}><Menu/></button></header>
-    <section className="hero wrap"><div className="hero-copy"><div className="eyebrow"><span/> YOUR DIGITAL FOUNDATION</div><h1>Powering your<br/><em>digital world.</em></h1><p className="lead">Domains, web hosting and cloud infrastructure — brought together to help your ideas move forward.</p><div className="hero-actions"><a className="primary" href="#services">Explore services <ArrowRight size={17}/></a><button className="secondary" onClick={()=>setAuthOpen(true)}>Create your account</button></div><div className="trust"><ShieldCheck size={17}/> Built around clarity, reliability and customer support.</div>{configError&&<div className="config-note"><AlertCircle size={15}/>{configError}</div>}</div><div className="visual"><div className="orb orb-one"/><div className="orb orb-two"/><div className="cloud-card"><div className="cloud-icon"><Cloud size={42}/></div><div className="status"><span/> Infrastructure workspace</div><div className="server-lines"><i/><i/><i/></div><div className="visual-foot"><span>H.A.R. CLOUD</span><Zap size={16}/></div></div><div className="float-tag tag-top"><Globe2 size={16}/> Domains</div><div className="float-tag tag-bottom"><Server size={16}/> Cloud servers</div></div></section>
-    <section className="services-section" id="services"><div className="wrap"><div className="section-head"><div><div className="eyebrow">WHAT WE’RE BUILDING</div><h2>Everything starts<br/>with a strong foundation.</h2></div><p>One platform for the essential services behind your online presence.</p></div><div className="service-grid">{services.map(({icon:Icon,title,text})=><article className="service-card" key={title}><div className="service-icon"><Icon size={23}/></div><h3>{title}</h3><p>{text}</p><span className="card-arrow"><ArrowRight size={18}/></span></article>)}</div></div></section>
-    <section className="about wrap" id="about"><div className="about-mark"><Cloud size={34}/></div><div><div className="eyebrow">A DISTINCT COMPANY</div><h2>Focused on your<br/>next digital step.</h2><p>H.A.R. CLOUD is an independent cloud services initiative. It operates separately from H.A.R. Technologies, with its own platform, customer experience and infrastructure.</p></div></section>
-    <footer id="contact"><div className="wrap footer-inner"><Brand/><p>Powering Your Digital World.</p><span className="copyright">© {new Date().getFullYear()} H.A.R. CLOUD</span></div></footer>
-    {authOpen&&<AuthPanel onClose={()=>setAuthOpen(false)}/>}
+
+  return <main id="top" className="site-shell">
+    <div className="announcement"><span className="announcement-dot"/> THE DIGITAL FOUNDATION FOR WHAT'S NEXT <a href="#platform">Explore the platform <ArrowUpRight size={13}/></a></div>
+    <header className="nav wrap">
+      <Brand/>
+      <nav className={mobileMenu?'nav-links open':'nav-links'}><a href="#services" onClick={()=>setMobileMenu(false)}>Services</a><a href="#platform" onClick={()=>setMobileMenu(false)}>Platform</a><a href="#insights" onClick={()=>setMobileMenu(false)}>Insights</a><a href="#about" onClick={()=>setMobileMenu(false)}>About</a><a href="#faq" onClick={()=>setMobileMenu(false)}>FAQ</a></nav>
+      <div className="nav-actions"><button className="nav-login" onClick={()=>openAuth('signin')}>Log in</button><button className="nav-signup" onClick={()=>openAuth('signup')}>Create account <ArrowUpRight size={15}/></button></div>
+      <button className="menu" aria-label="Toggle navigation" onClick={()=>setMobileMenu(v=>!v)}>{mobileMenu?<X/>:<Menu/>}</button>
+    </header>
+
+    <section className="pitch-hero">
+      <div className="hero-backdrop">
+        <div className="hero-glow glow-a"/><div className="hero-glow glow-b"/><div className="hero-noise"/>
+        <div className="ghost-card ghost-one"><span>DOMAIN CONTROL</span><Globe2 size={26}/><b>yourbrand.com</b><i>DNS · RENEWALS · SECURITY</i></div>
+        <div className="ghost-card ghost-two"><span>SERVER STATUS</span><Activity size={27}/><b>Infrastructure online</b><i>MONITORING · CONTROL</i></div>
+        <div className="ghost-card ghost-three"><span>WEB HOSTING</span><Layers3 size={28}/><b>One home for your site</b><i>DEPLOY · GROW · MANAGE</i></div>
+        <div className="ghost-card ghost-four"><span>CUSTOMER WORKSPACE</span><LayoutDashboard size={28}/><b>Your services, together</b><i>ACCOUNT · SUPPORT · ORDERS</i></div>
+      </div>
+      <div className="hero-content">
+        <div className="hero-kicker"><Sparkles size={14}/> YOUR DIGITAL WORLD, CONNECTED</div>
+        <h1>Build your place<br/>on the <em>internet.</em></h1>
+        <p>Domains, web hosting and cloud infrastructure—brought together in one clear place to help your next idea move forward.</p>
+        <div className="hero-command"><div className="command-top"><span><span className="live-dot"/> THE H.A.R. CLOUD PLATFORM</span><span className="command-secure"><ShieldCheck size={14}/> BUILT WITH SECURITY IN MIND</span></div><div className="command-actions"><div className="command-prompt"><Cloud size={20}/><span>Start with a domain, a website or a cloud server.</span></div><button onClick={()=>document.getElementById('services')?.scrollIntoView({behavior:'smooth'})}>Explore services <ArrowRight size={17}/></button></div></div>
+        <div className="hero-proof"><span><BadgeCheck size={15}/> Independent platform</span><span><Layers3 size={15}/> One connected workspace</span><span><ShieldCheck size={15}/> Customer-first design</span></div>
+      </div>
+      <div className="hero-bottom-note"><span>01 / 04</span><span>DOMAINS · HOSTING · CLOUD</span><a href="#services">SCROLL TO EXPLORE ↓</a></div>
+    </section>
+
+    <section className="intro-strip"><div className="wrap intro-inner"><div className="intro-mark"><Cloud size={22}/></div><p><b>One foundation. More possibilities.</b> Start with the essentials and build from there.</p><a href="#platform">Discover the platform <ArrowRight size={15}/></a></div></section>
+
+    <section className="section services-section" id="services"><div className="wrap"><div className="section-top"><div><span className="section-index">01 — WHAT YOU CAN BUILD ON</span><h2>Everything your<br/><em>next step needs.</em></h2></div><p>Start with the digital essentials. Add more capability as your project grows.</p></div><div className="service-grid">{services.map(({icon:Icon,...s})=><article className="service-card" key={s.number}><div className="service-card-top"><span>{s.number} / SERVICE</span><div className="service-icon"><Icon size={24}/></div></div><h3>{s.title}</h3><p>{s.text}</p><div className="service-tags">{s.tags.map(tag=><span key={tag}>{tag}</span>)}</div><a href="#platform">Explore capability <ArrowUpRight size={15}/></a></article>)}</div></div></section>
+
+    <section className="platform-section" id="platform"><div className="wrap platform-layout"><div className="platform-copy"><span className="section-index light">02 — THE CUSTOMER EXPERIENCE</span><h2>Your digital life.<br/><em>In one workspace.</em></h2><p>We’re building a simpler way to manage the services behind your online presence. Your customer workspace brings account information, orders, services and support into one place.</p><button className="light-cta" onClick={()=>openAuth('signup')}>Create your workspace <ArrowRight size={17}/></button><div className="platform-mini"><span><CheckCircle2 size={15}/> Customer account</span><span><CheckCircle2 size={15}/> Service overview</span><span><CheckCircle2 size={15}/> Support requests</span></div></div><div className="dashboard-visual"><div className="dash-window"><div className="dash-bar"><span/><span/><span/><b>H.A.R. CLOUD / WORKSPACE</b></div><div className="dash-body"><aside><div className="dash-logo"><Cloud size={17}/></div><i/><i/><i/><i/></aside><div className="dash-content"><div className="dash-welcome"><small>YOUR DIGITAL FOUNDATION</small><b>Everything in its place.</b><span>Manage your cloud services from one view.</span></div><div className="dash-metrics"><div><small>ACCOUNT</small><b><UserRound size={15}/> Profile</b></div><div><small>SERVICES</small><b><Server size={15}/> Overview</b></div><div><small>SUPPORT</small><b><LifeBuoy size={15}/> Help desk</b></div></div><div className="dash-chart"><div><b>Service activity</b><small>WORKSPACE PREVIEW</small></div><div className="chart-bars"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div></div></div></div></div><div className="dash-float float-secure"><ShieldCheck size={16}/> Protected access</div><div className="dash-float float-cloud"><Cloud size={17}/> Cloud workspace</div></div></div></section>
+
+    <section className="section capability-section"><div className="wrap"><div className="section-top"><div><span className="section-index">03 — THE FOUNDATION</span><h2>Thoughtful by design.<br/><em>Ready to evolve.</em></h2></div><p>A platform should feel clear from the first click—and stay useful as your needs become more complex.</p></div><div className="capability-grid">{capabilities.map(({icon:Icon,title,text},i)=><article className="capability" key={title}><div className="capability-icon"><Icon size={21}/></div><span>0{i+1}</span><h3>{title}</h3><p>{text}</p></article>)}</div></div></section>
+
+    <section className="insights-section" id="insights"><div className="wrap"><div className="section-top"><div><span className="section-index">04 — FIELD NOTES</span><h2>Know more.<br/><em>Build with confidence.</em></h2></div><p>Clear, practical explainers to help you make better decisions about your digital foundation.</p></div><div className="article-grid">{articles.map(article=><ArticleCard key={article.title} article={article} onOpen={setActiveArticle}/>)}</div></div></section>
+
+    <section className="about-section" id="about"><div className="wrap about-layout"><div className="about-emblem"><Cloud size={52}/><span>H.A.R.</span></div><div><span className="section-index light">05 — WHO WE ARE</span><h2>A cloud platform<br/>with <em>its own identity.</em></h2><p>H.A.R. CLOUD is an independent cloud-services initiative with its own customer experience, application and infrastructure. It is a separate venture from H.A.R. Technologies.</p><div className="about-points"><span><CheckCircle2 size={16}/> Separate platform</span><span><CheckCircle2 size={16}/> Dedicated customer experience</span><span><CheckCircle2 size={16}/> Built to grow responsibly</span></div></div></div></section>
+
+    <section className="section faq-section" id="faq"><div className="wrap faq-layout"><div><span className="section-index">06 — QUESTIONS, ANSWERED</span><h2>Good to know<br/><em>before you begin.</em></h2><p>Have another question? Open your customer workspace and send our team a support request.</p><button className="faq-cta" onClick={()=>openAuth('signin')}>Customer support <ArrowRight size={16}/></button></div><div className="faq-list">{faqs.map((faq,i)=><div className={openFaq===i?'faq-item open':'faq-item'} key={faq.q}><button onClick={()=>setOpenFaq(openFaq===i?-1:i)}><span>{faq.q}</span><ChevronDown size={19}/></button>{openFaq===i&&<p>{faq.a}</p>}</div>)}</div></div></section>
+
+    <section className="closing-cta"><div className="closing-glow"/><div className="wrap closing-content"><span className="hero-kicker"><Sparkles size={14}/> YOUR NEXT CHAPTER STARTS HERE</span><h2>Make room for<br/><em>what’s next.</em></h2><p>Build your digital foundation with H.A.R. CLOUD.</p><button onClick={()=>openAuth('signup')}>Create your account <ArrowRight size={17}/></button></div></section>
+
+    <footer className="site-footer"><div className="wrap footer-main"><div><Brand/><p>Powering Your Digital World.</p></div><div className="footer-links"><div><b>PLATFORM</b><a href="#services">Services</a><a href="#platform">Customer workspace</a><a href="#insights">Field notes</a></div><div><b>COMPANY</b><a href="#about">About H.A.R. CLOUD</a><a href="#faq">FAQs</a><button onClick={()=>openAuth('signin')}>Customer login</button></div><div><b>ACCOUNT</b><button onClick={()=>openAuth('signup')}>Create account</button><button onClick={()=>openAuth('signin')}>Support portal</button></div></div></div><div className="wrap footer-bottom"><span>© {new Date().getFullYear()} H.A.R. CLOUD. All rights reserved.</span><span>INDEPENDENT PLATFORM · POWERING YOUR DIGITAL WORLD</span></div></footer>
+
+    {authOpen&&<AuthPanel key={authMode} onClose={()=>setAuthOpen(false)} initialMode={authMode}/>}
+    {activeArticle&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setActiveArticle(null)}}><section className="article-modal"><button className="modal-close" onClick={()=>setActiveArticle(null)} aria-label="Close article"><X size={20}/></button><span className="section-index">{activeArticle.category} · {activeArticle.read}</span><h2>{activeArticle.title}</h2><p>{activeArticle.summary}</p><h3>Keep in mind</h3><ul>{activeArticle.points.map(p=><li key={p}>{p}</li>)}</ul><button className="primary" onClick={()=>setActiveArticle(null)}>Back to field notes <ArrowRight size={16}/></button></section></div>}
   </main>;
 }
 export default App;
