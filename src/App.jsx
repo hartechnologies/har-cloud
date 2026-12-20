@@ -135,7 +135,7 @@ function Dashboard({ session, onSignOut, selectedPlan = null }) {
   const [showEnquiry, setShowEnquiry] = useState(Boolean(selectedPlan));
   const [enquiryCategory, setEnquiryCategory] = useState(selectedPlan?.category || 'Websites');
   const [enquiryPlan, setEnquiryPlan] = useState(selectedPlan?.plan || 'General enquiry');
-  const [enquiryDetails, setEnquiryDetails] = useState('');
+  const [enquiryDetails, setEnquiryDetails] = useState(selectedPlan?.details || '');
   const [enquiryContact, setEnquiryContact] = useState('');
   const [enquiryBusy, setEnquiryBusy] = useState(false);
   const [ownerBusy, setOwnerBusy] = useState(false);
@@ -260,6 +260,23 @@ function App() {
   const [domainMessage, setDomainMessage] = useState('');
   const [pendingPlan, setPendingPlan] = useState(null);
 
+  function handleDomainSearch(e) {
+    e.preventDefault();
+    const raw = domainQuery.trim().toLowerCase().replace(/^https?:\\/\\//, '').replace(/^www\\./, '').replace(/\\/$/, '');
+    const domainPattern = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,}$/;
+    if (!raw || !domainPattern.test(raw)) {
+      setDomainMessage('Enter a complete domain name, such as yourbrand.com.');
+      return;
+    }
+    setPendingPlan({
+      category: 'Domains',
+      plan: 'Domain registration enquiry',
+      details: 'I would like to enquire about registering or transferring the domain: ' + raw + '. Please confirm availability, total price, renewal price and registration terms.'
+    });
+    setDomainMessage('Availability has not been checked. Sign in or create an account to send a domain enquiry.');
+    openAuth('signup');
+  }
+
   useEffect(()=>{
     if(!supabaseReady) return;
     supabase.auth.getSession().then(({data})=>setSession(data.session));
@@ -297,7 +314,7 @@ function App() {
         <div className="ghost-card ghost-four"><span>CUSTOMER WORKSPACE</span><LayoutDashboard size={28}/><b>Your services in one place</b><i>ACCOUNT · SUPPORT · ORDERS</i></div>
       </div>
       <div className="hero-domain-wrap">
-        <form className="domain-search" onSubmit={e=>{e.preventDefault();setDomainMessage(domainQuery.trim()?'Live domain availability and registration are being connected. We have not checked or reserved this name yet.':'Enter a domain name to get started.')}}>
+        <form className="domain-search" onSubmit={handleDomainSearch}>
           <Globe2 size={21}/><input value={domainQuery} onChange={e=>{setDomainQuery(e.target.value);setDomainMessage('')}} placeholder="Search for your ideal domain name" aria-label="Domain name"/>
           <span className="domain-suffix">.com&nbsp; .net&nbsp; .org</span><button>Search <ArrowRight size={16}/></button>
         </form>
@@ -321,12 +338,14 @@ function App() {
       <div className="pricing-heading"><div><span className="section-index">H.A.R. CLOUD SUBSCRIPTIONS</span><h2>Find the right hosting plan.</h2><p>Straightforward introductory pricing, with additional benefits for eligible launch customers.</p></div><span className="launch-label">2% BELOW HOSTINGER PAKISTAN*</span></div>
       <div className="offer-strip"><div><span className="offer-tag">INTRODUCTORY BENEFITS</span><b>A more supported start.</b><p>Eligible launch customers can request an initial consultation and a review of their website migration requirements.</p></div><span className="offer-code">H.A.R. CLOUD LAUNCH</span></div>
       <div className="billing-note">Introductory monthly equivalents are based on a 48-month prepaid term. Renewal reference is shown separately. Prices are PKR and exclude applicable taxes.</div>
+      {pricingCategory === 'Websites' ? <>
       <div className="plan-grid plan-grid-four">{[
         {name:'Starter',desc:'A simple home for your first website.',intro:391,renew:979,total:18768,sites:'1 website',storage:'10 GB proposed storage',features:['SSL-ready setup','Weekly backup target','Customer workspace','Standard support']},
         {name:'Premium',desc:'More room for creators and small brands.',intro:587,renew:1665,total:28176,sites:'Up to 3 websites',storage:'20 GB proposed storage',features:['Custom-domain setup assistance','SSL-ready setup','Weekly backup target','Email setup guidance','Priority enquiry handling']},
         {name:'Growth',desc:'More space for a growing online presence.',intro:783,renew:2253,total:37584,sites:'Multi-site package*',storage:'50 GB proposed storage',features:['Business website setup','Daily backup target','Website migration assessment','Email setup guidance','Priority support workflow']},
         {name:'Pro',desc:'A stronger foundation for demanding projects.',intro:2057,renew:5291,total:98736,sites:'Multi-site package*',storage:'100 GB proposed storage',features:['Advanced setup consultation','Daily backup target','Website migration assessment','Technical support workflow','Service review assistance']}
       ].map((plan,i)=><article className={i===1?'plan-card featured':'plan-card'} key={plan.name}><div className="plan-badge">{i===1?'MOST POPULAR':i===2?'LAUNCH OFFER':'H.A.R. CLOUD PLAN'}</div><h3>{plan.name}</h3><p>{plan.desc}</p><div className="plan-price">Rs. {plan.intro.toLocaleString('en-PK')}<small>/mo*</small></div><small className="plan-period">48-month equivalent · Rs. {plan.total.toLocaleString('en-PK')} prepaid</small><div className="plan-renewal">Reference renewal: Rs. {plan.renew.toLocaleString('en-PK')}/mo</div><button className={i===1?'plan-button purple':'plan-button'} onClick={()=>{setPendingPlan({category:'Web hosting',plan:plan.name});openAuth('signup')}}>Request this plan <ArrowRight size={15}/></button><div className="plan-features"><span><CheckCircle2 size={15}/>{plan.sites}</span><span><CheckCircle2 size={15}/>{plan.storage}</span>{plan.features.map(f=><span key={f}><CheckCircle2 size={15}/>{f}</span>)}</div></article>)}</div>
+      </> : <div className="category-enquiry-state"><div className="category-state-icon"><Globe2 size={27}/></div><span className="section-index">SERVICE ENQUIRY</span><h3>{pricingCategory} packages</h3><p>We are preparing verified provider options and service terms for this category. Request an enquiry and our team can confirm availability, specifications, pricing and setup requirements before you commit.</p><button className="plan-button purple" onClick={()=>{setPendingPlan({category:pricingCategory,plan:pricingCategory+' enquiry',details:'Please provide current availability, full pricing, renewal terms, specifications, setup requirements and service limitations for '+pricingCategory+'.'});openAuth('signup')}}>Request {pricingCategory.toLowerCase()} information <ArrowRight size={16}/></button><small>No payment is taken and no service is activated by submitting an enquiry.</small></div>}
       <div className="compare-heading"><span className="section-index">SPECIAL OFFERS</span><h2>Launch benefits, thoughtfully included.</h2><p>Promotional benefits are subject to eligibility and will be confirmed in your written service quotation.</p></div>
       <div className="offer-grid"><article><span>01 / NEW CUSTOMERS</span><h3>Complimentary onboarding consultation</h3><p>Receive guidance on selecting an appropriate package and preparing your website for launch.</p></article><article><span>02 / WEBSITE MOVES</span><h3>Website migration assessment</h3><p>We assess your current website setup and outline the requirements for a supported migration.</p></article><article><span>03 / EARLY ACCESS</span><h3>Priority launch enquiries</h3><p>Eligible early enquiries receive priority review during the H.A.R. CLOUD service launch period.</p></article></div>
       <p className="pricing-disclaimer">*Benchmark checked against Hostinger Pakistan public website-hosting prices on 20 Dec 2026. H.A.R. CLOUD figures are rounded down to approximately 2% below matching advertised monthly equivalents and renewal rates. These are proposed launch prices—not a claim of identical features or an active third-party hosting contract. Plan limits, backup availability, migration work, taxes, billing terms and final renewal amounts must be confirmed in your written quote. The 48-month amount is an indicative calculation. Enquiry requests do not charge you or activate a service; checkout and automated provisioning are not live yet. Multi-site usage is subject to provider limits and fair-use terms.</p>
