@@ -272,8 +272,9 @@ function App() {
     <header className="nav wrap">
       <Brand/>
       <nav className={mobileMenu?'nav-links open':'nav-links'}>
-        <button className={openMega==='products'?'nav-item active':'nav-item'} onMouseEnter={()=>setOpenMega('products')} onClick={()=>setOpenMega(openMega==='products'?'':'products')}>Products <ChevronDown size={13}/></button>
-        <button className={openMega==='solutions'?'nav-item active':'nav-item'} onMouseEnter={()=>setOpenMega('solutions')} onClick={()=>setOpenMega(openMega==='solutions'?'':'solutions')}>Solutions <ChevronDown size={13}/></button>
+        <button className={openMega==='products'?'nav-item active':'nav-item'} onMouseEnter={()=>setOpenMega('products')} onClick={()=>setOpenMega(openMega==='products'?'':'products')}>Hosting <ChevronDown size={13}/></button>
+        <a href="#services" onMouseEnter={()=>setOpenMega('')} onClick={()=>{setMobileMenu(false);setOpenMega('')}}>Domains</a>
+        <a href="#platform" onMouseEnter={()=>setOpenMega('')} onClick={()=>{setMobileMenu(false);setOpenMega('')}}>Cloud</a>
         <a href="#pricing" onMouseEnter={()=>setOpenMega('')} onClick={()=>{setMobileMenu(false);setOpenMega('')}}>Pricing</a>
         <button className={openMega==='resources'?'nav-item active':'nav-item'} onMouseEnter={()=>setOpenMega('resources')} onClick={()=>setOpenMega(openMega==='resources'?'':'resources')}>Resources <ChevronDown size={13}/></button>
       </nav>
@@ -291,16 +292,23 @@ function App() {
         <div className="ghost-card ghost-three"><span>WEBSITE BUILDER</span><Layers3 size={28}/><b>Bring your idea online</b><i>CREATE · PUBLISH · GROW</i></div>
         <div className="ghost-card ghost-four"><span>CUSTOMER WORKSPACE</span><LayoutDashboard size={28}/><b>Your services, together</b><i>ACCOUNT · SUPPORT · ORDERS</i></div>
       </div>
-      <div className="hero-content">
-        <div className="hero-kicker"><Sparkles size={14}/> A HOME FOR YOUR IDEAS</div>
-        <h1>Your idea online.<br/><em>Made easy.</em></h1>
-        <p>H.A.R. CLOUD brings domains, websites, hosting and cloud infrastructure together—so you can build, run and grow your business online.</p>
-        <form className="domain-search" onSubmit={e=>{e.preventDefault();setDomainMessage(domainQuery.trim()?'Domain availability search is being connected. Your search is saved here, but registration is not live yet.':'Enter a domain name to get started.')}}><Globe2 size={19}/><input value={domainQuery} onChange={e=>{setDomainQuery(e.target.value);setDomainMessage('')}} placeholder="Type the domain you want" aria-label="Domain name"/><button>Search <ArrowRight size={15}/></button></form>
+      <div className="hero-domain-wrap">
+        <form className="domain-search" onSubmit={e=>{e.preventDefault();setDomainMessage(domainQuery.trim()?'Live domain availability and registration are being connected. We have not checked or reserved this name yet.':'Enter a domain name to get started.')}}>
+          <Globe2 size={21}/><input value={domainQuery} onChange={e=>{setDomainQuery(e.target.value);setDomainMessage('')}} placeholder="Find the perfect domain for your idea" aria-label="Domain name"/>
+          <span className="domain-suffix">.com&nbsp; .net&nbsp; .org</span><button>Search <ArrowRight size={16}/></button>
+        </form>
         {domainMessage&&<div className="domain-message">{domainMessage}</div>}
-        <div className="hero-trust"><ShieldCheck size={14}/> Clear plans · Customer-first support · A platform built to grow</div>
+        <div className="domain-note">Your name is the beginning of everything. Find a home for it.</div>
+      </div>
+      <div className="hero-content">
+        <div className="hero-kicker"><Sparkles size={14}/> DOMAINS · HOSTING · CLOUD</div>
+        <h1>Bring your ideas<br/><em>to life online.</em></h1>
+        <p>Everything you need to start your digital journey. Discover domain services, website hosting and cloud solutions—all with a customer workspace designed to keep things simple.</p>
+        <div className="hero-actions"><a className="hero-primary" href="#pricing">Explore plans <ArrowRight size={16}/></a><button className="hero-secondary" onClick={()=>openAuth('signup')}>Create your account <ArrowUpRight size={16}/></button></div>
+        <div className="hero-trust"><span><ShieldCheck size={14}/> Clear, upfront plan information</span><span><Headphones size={14}/> Human support</span><span><LockKeyhole size={14}/> Secure customer workspace</span></div>
       </div>
       <div className="hero-gallery"><div className="gallery-card gallery-photo"><div className="gallery-img img-one"/><span>YOUR BRAND, ONLINE</span></div><div className="gallery-card gallery-builder"><div className="builder-window"><div className="builder-toolbar"><i/><i/><i/><b>WEBSITE PREVIEW</b></div><div className="builder-screen"><div className="builder-title">Make it yours.</div><div className="builder-products"><i/><i/><i/></div></div></div></div><div className="gallery-card gallery-domain"><Globe2 size={24}/><b>Find your name.</b><small>Make it memorable.</small></div><div className="gallery-card gallery-vps"><Server size={24}/><b>Cloud power.</b><small>Room to grow.</small></div></div>
-      <div className="hero-bottom-note"><span>DOMAINS · WEBSITES · CLOUD</span><a href="#pricing">EXPLORE PLANS ↓</a></div>
+      <div className="hero-bottom-note"><span>H.A.R. CLOUD / POWERING YOUR DIGITAL WORLD</span><a href="#pricing">EXPLORE PLANS ↓</a></div>
     </section>
     <section className="intro-strip"><div className="wrap intro-inner"><div className="intro-mark"><Cloud size={22}/></div><p><b>One foundation. More possibilities.</b> Start with the essentials and build from there.</p><a href="#platform">Discover the platform <ArrowRight size={15}/></a></div></section>
 
