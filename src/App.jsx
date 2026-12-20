@@ -134,6 +134,7 @@ function Dashboard({ session, onSignOut, selectedPlan = null }) {
   const [enquiryDetails, setEnquiryDetails] = useState('');
   const [enquiryContact, setEnquiryContact] = useState('');
   const [enquiryBusy, setEnquiryBusy] = useState(false);
+  const [ownerBusy, setOwnerBusy] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -154,6 +155,15 @@ function Dashboard({ session, onSignOut, selectedPlan = null }) {
     setLoading(false);
   }
   useEffect(()=>{ load(); },[session.user.id]);
+
+  async function activateOwnerAccess() {
+    setOwnerBusy(true); setFeedback('');
+    const { data, error } = await supabase.functions.invoke('claim-owner-admin', { body: {} });
+    setOwnerBusy(false);
+    if (error || data?.error) { setFeedback(data?.error || error.message || 'Owner access could not be activated.'); return; }
+    setFeedback('Owner access activated. Your staff workspace is ready.');
+    await load();
+  }
 
   async function updateEnquiry(id, patch) {
     setFeedback('');
@@ -195,7 +205,8 @@ function Dashboard({ session, onSignOut, selectedPlan = null }) {
     <aside className="portal-side"><Brand/><div className="portal-label">{isStaff ? 'STAFF WORKSPACE' : 'CUSTOMER AREA'}</div>{tabs.map(({id,label,icon:Icon})=><button key={id} className={activeTab===id?'side-link active':'side-link'} onClick={()=>setActiveTab(id)}><Icon size={17}/>{label}</button>)}<div className="side-bottom"><div className="user-chip"><UserRound size={17}/><span>{profile?.full_name||session.user.email}</span></div><button className="side-link" onClick={onSignOut}><LogOut size={17}/>Sign out</button></div></aside>
     <section className="portal-main">
       <header className="portal-top"><div><div className="eyebrow">H.A.R. CLOUD / CUSTOMER PORTAL</div><h1>{tabs.find(t=>t.id===activeTab)?.label}</h1></div><div className="account-email">{session.user.email}</div></header>
-      {feedback && <div className="notice success"><CheckCircle2 size={16}/>{feedback}</div>}
+      {feedback && <div className={/could not|invalid|not authorised|confirm/i.test(feedback)?'notice error':'notice success'}><CheckCircle2 size={16}/>{feedback}</div>}
+      {session.user.email?.toLowerCase()==='tqtechnologies7@gmail.com' && profile?.role!=='admin' && <div className="owner-activation"><div><b>Owner account verification</b><p>Confirm your signed-in, email-verified owner account to activate the H.A.R. CLOUD staff workspace.</p></div><button className="primary small" disabled={ownerBusy} onClick={activateOwnerAccess}>{ownerBusy?'Activating…':'Activate owner access'} <ArrowRight size={15}/></button></div>}
       {loading ? <div className="loading">Loading your account…</div> : <>
         {activeTab==='overview' && <><div className="welcome-card"><div><div className="eyebrow">YOUR ACCOUNT</div><h2>Welcome{profile?.full_name ? ', '+profile.full_name.split(' ')[0] : ''}.</h2><p>Manage your services and get help from the H.A.R. CLOUD team.</p></div><div className="welcome-cloud"><Cloud size={48}/></div></div><div className="stats-grid"><div className="stat-card"><span>Orders</span><b>{orders.length}</b><small>Recent orders</small></div><div className="stat-card"><span>Services</span><b>{servicesList.length}</b><small>Hosting services</small></div><div className="stat-card"><span>Support tickets</span><b>{tickets.length}</b><small>Recent requests</small></div></div><div className="panel"><div className="panel-head"><h3>Recent orders</h3><button onClick={()=>setActiveTab('services')}>View services <ArrowRight size={15}/></button></div>{orders.length ? <DataRows rows={orders} type="orders"/> : <Empty text="No orders yet. Live checkout will appear here after payment and provider integrations are enabled."/>}</div></>}
         {activeTab==='services' && <div className="panel"><div className="panel-head"><h3>Your hosting services</h3></div>{servicesList.length ? <DataRows rows={servicesList} type="services"/> : <Empty text="You do not have any hosting services yet. Provider-backed provisioning is being prepared."/>}</div>}
