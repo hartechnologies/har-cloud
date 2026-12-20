@@ -55,9 +55,11 @@ function AuthPanel({ onClose, initialMode = 'signin' }) {
     setBusy(true); setMessage(''); setError('');
     try {
       if (!supabaseReady) throw new Error('Customer authentication is not configured.');
+      const normalizedEmail = email.trim().toLowerCase();
+      if (!normalizedEmail) throw new Error('Enter your email address to continue.');
       const { error } = await supabase.auth.resend({
         type: 'signup',
-        email,
+        email: normalizedEmail,
         options: { emailRedirectTo: SITE_URL }
       });
       if (error) throw error;
@@ -71,19 +73,21 @@ function AuthPanel({ onClose, initialMode = 'signin' }) {
     e.preventDefault(); setBusy(true); setMessage(''); setError('');
     try {
       if (!supabaseReady) throw new Error('Customer authentication is not configured. Please contact support.');
+      const normalizedEmail = email.trim().toLowerCase();
+      if (!normalizedEmail) throw new Error('Enter a valid email address.');
       if (mode === 'signup') {
         const { data, error } = await supabase.auth.signUp({
-          email, password,
-          options: { data: { full_name: name }, emailRedirectTo: SITE_URL }
+          email: normalizedEmail, password,
+          options: { data: { full_name: name.trim() }, emailRedirectTo: SITE_URL }
         });
         if (error) throw error;
         setMessage(data.session ? 'Your account is ready. You can open your customer workspace.' : 'Account created. Check your email, then open the confirmation link on har-cloud.vercel.app.');
       } else if (mode === 'signin') {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
         if (error) throw error;
         onClose();
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL });
+        const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, { redirectTo: SITE_URL });
         if (error) throw error;
         setMessage('If an account exists for this address, a password reset email has been sent. Open it on the H.A.R. CLOUD website.');
       }
