@@ -216,3 +216,73 @@ button{font-weight:650}
  .welcome-card h2{font-size:27px}
  .plan-grid-four .plan-price{font-size:29px}
 }
+
+
+/* Customer portal refinement — stronger hierarchy, readable type and clear status */
+.portal{font-family:var(--font-body);background:#f7f6fb}
+.portal-side{padding:28px 18px;background:#fff;border-right:1px solid #e8e4f0}
+.portal-side .brand{font-size:20px;letter-spacing:-.045em}
+.portal-label{font-size:10px;letter-spacing:.16em;font-weight:750;color:#8b849f;margin:46px 12px 16px}
+.side-link{font-size:13px;font-weight:600;letter-spacing:-.012em;padding:13px 13px;min-height:44px;color:#5e5871;border-radius:10px}
+.side-link svg{width:18px;height:18px;stroke-width:1.9}
+.side-link.active{background:#f0ebff;color:#6039d4;box-shadow:inset 3px 0 #7b55ed}
+.user-chip{font-size:12px;font-weight:550;color:#514b64;padding:14px 12px}
+.user-chip svg{flex:none}
+.portal-main{padding:38px clamp(24px,4.2vw,64px);max-width:1800px;width:100%;margin:0 auto}
+.portal-top{margin-bottom:34px;align-items:flex-end}
+.portal-top .eyebrow{font-size:10px;font-weight:750;letter-spacing:.16em;color:#7860bd}
+.portal-top h1{font-family:var(--font-display);font-size:clamp(32px,3vw,40px);font-weight:800;line-height:1.12;letter-spacing:-.055em;margin:9px 0 0;color:#201b36}
+.account-email{font-size:12px;font-weight:550;color:#6e6880;background:#fff;border:1px solid #e9e5f0;border-radius:30px;padding:10px 15px;max-width:280px;overflow-wrap:anywhere}
+.welcome-card{position:relative;overflow:hidden;background:linear-gradient(112deg,#21124f 0%,#49268e 58%,#7650df 100%);border-radius:19px;padding:36px 38px;min-height:164px;box-shadow:0 16px 38px #35216c16}
+.welcome-card:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #ffffff20;border-radius:50%;right:4%;top:-190px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06;pointer-events:none}
+.welcome-card .eyebrow{font-size:10px;font-weight:750;letter-spacing:.16em;color:#d9ccff}
+.welcome-card h2{font-family:var(--font-display);font-size:clamp(28px,2.5vw,36px);font-weight:800;letter-spacing:-.055em;line-height:1.12;margin:14px 0 8px}
+.welcome-card p{font-size:14px;font-weight:450;line-height:1.7;color:#e1d9f5;max-width:620px}
+.welcome-cloud{width:76px;height:76px;border:1px solid #ffffff25;background:#ffffff18;border-radius:21px;flex:none;position:relative;z-index:1}
+.welcome-cloud svg{stroke-width:1.8}
+.stats-grid{gap:17px;margin:22px 0}
+.stat-card,.panel{border:1px solid #e7e3ef;border-radius:15px;box-shadow:0 3px 12px #21133d05}
+.stat-card{padding:23px 24px;min-height:128px;position:relative;overflow:hidden}
+.stat-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#8b68ed}
+.stat-card span{font-size:12px;font-weight:650;letter-spacing:-.01em;color:#5e5873}
+.stat-card b{font-family:var(--font-display);font-size:34px;font-weight:800;line-height:1.15;letter-spacing:-.055em;color:#211a3b;margin:9px 0 4px}
+.stat-card small{font-size:11px;font-weight:500;color:#89839a}
+.panel{padding:24px;margin-top:20px}
+.panel-head{margin-bottom:18px;gap:16px}
+.panel-head h3{font-family:var(--font-display);font-size:18px;font-weight:750;letter-spacing:-.035em;color:#211b38}
+.panel-head>button:not(.primary){font-size:12px;font-weight:700}
+.empty{padding:24px 8px;align-items:flex-start;color:#918aa4}
+.empty svg{width:21px;height:21px;flex:none;color:#8a7ab2}
+.empty p{font-size:13px;font-weight:450;line-height:1.75;color:#777188}
+.data-row{padding:17px 0}
+.data-row b{font-size:13px;font-weight:650;color:#28223e}
+.data-row small{font-size:11px;line-height:1.5;color:#817b92}
+.data-row strong{font-size:12px;font-weight:700}
+.status-pill{font-size:10px;font-weight:650;padding:7px 11px}
+.portal-foot{font-size:11px;font-weight:500;color:#8b849c;margin-top:42px}
+.loading{font-size:13px;font-weight:550;color:#6c657e}
+.owner-activation{border:1px solid #ded4fb;background:#f6f2ff;border-radius:14px;padding:20px 22px;margin-bottom:20px}
+.owner-activation b{font-family:var(--font-display);font-size:16px;font-weight:750;color:#2b2147}
+.owner-activation p{font-size:13px;line-height:1.7;color:#716987}
+@media(max-width:700px){
+ .portal-side{padding:18px 15px 12px;min-height:auto}
+ .portal-label{margin:22px 8px 10px}
+ .side-link{font-size:12px;min-height:42px;padding:11px}
+ .side-bottom{margin-top:12px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+ .user-chip{min-width:0;max-width:55%;font-size:11px}
+ .portal-main{padding:25px 18px 40px}
+ .portal-top{align-items:flex-start;gap:12px;flex-direction:column;margin-bottom:23px}
+ .portal-top h1{font-size:32px}
+ .account-email{font-size:11px;max-width:100%}
+ .welcome-card{padding:27px 23px;min-height:145px;border-radius:16px}
+ .welcome-card h2{font-size:28px}
+ .welcome-card p{font-size:13px;max-width:75%}
+ .welcome-cloud{width:54px;height:54px;border-radius:16px}
+ .welcome-cloud svg{width:32px;height:32px}
+ .stats-grid{grid-template-columns:1fr;gap:10px;margin:15px 0}
+ .stat-card{min-height:105px;padding:17px 20px}
+ .stat-card b{font-size:29px}
+ .panel{padding:18px;margin-top:15px}
+ .panel-head h3{font-size:16px}
+ .empty p{font-size:12px}
+}
