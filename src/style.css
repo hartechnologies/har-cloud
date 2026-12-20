@@ -44,3 +44,27 @@
 
 .admin-quote-form{display:grid;gap:10px;margin:16px 0;padding:14px;border:1px solid #e4dcf4;border-radius:9px;background:#fbfaff}.admin-quote-form>b{font:700 11px Manrope;color:#34205f}.admin-quote-fields{display:grid;grid-template-columns:1fr 110px;gap:10px}.admin-quote-form label{display:grid;gap:6px;font-size:9px;color:#766e86;font-weight:700}.admin-quote-form input,.admin-quote-form select,.admin-quote-form textarea{width:100%;border:1px solid #e6e1ed;border-radius:7px;padding:10px;font:inherit;font-size:11px;color:#342d45;background:#fff}.admin-quote-form textarea{resize:vertical}.admin-quote-form .primary{justify-self:start}.customer-quote{display:grid;gap:5px;margin-top:12px;padding:12px;border-radius:9px;background:#f3efff;border:1px solid #e1d8fa;color:#4e348c}.customer-quote>b{font-size:10px}.customer-quote>strong{font-size:16px}.customer-quote>p{margin:0;color:#514b60;font-size:11px;line-height:1.6}
 @media(max-width:760px){.admin-quote-fields{grid-template-columns:1fr}}
+
+
+/* Subscription pricing and launch promotions */
+.plan-grid-four{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.plan-grid-four .plan-card{padding:19px 16px}
+.plan-grid-four .plan-price{font-size:25px;white-space:nowrap}
+.plan-price small{font-size:11px;font-weight:600;color:#81798e}
+.plan-renewal{font-size:9px;color:#777187;margin:4px 0 8px}
+.billing-note{font-size:10px;color:#716b7e;background:#f0edf7;border:1px solid #e5def1;padding:12px 15px;border-radius:8px;margin:0 0 18px}
+.offer-strip{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(110deg,#21123f,#5934a8);color:white;border-radius:12px;padding:20px 24px;margin:0 0 16px}
+.offer-strip b{display:block;font:700 17px Manrope;margin:7px 0 4px}
+.offer-strip p{font-size:10px;color:#e4dcf5;margin:0;line-height:1.6}
+.offer-tag{font-size:8px;letter-spacing:1.4px;font-weight:800;color:#d5c4ff}
+.offer-code{font-size:9px;letter-spacing:1px;font-weight:800;border:1px solid #ffffff66;border-radius:30px;padding:10px 13px;white-space:nowrap}
+.offer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 25px}
+.offer-grid article{background:#fff;border:1px solid #e9e3f2;border-radius:10px;padding:18px}
+.offer-grid article>span{font-size:8px;letter-spacing:1px;color:#7955c8;font-weight:800}
+.offer-grid h3{font:700 14px Manrope;color:#251b39;margin:10px 0 7px}
+.offer-grid p{font-size:10px;line-height:1.65;color:#777187;margin:0}
+.pricing-source{font-size:9px;color:#777187;margin-top:9px}
+.pricing-source a{color:#6741c4;text-decoration:underline}
+.pricing-disclaimer{font-size:9px;line-height:1.7;color:#777187}
+@media(max-width:1050px){.plan-grid-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.plan-grid-four{grid-template-columns:1fr}.offer-strip{align-items:flex-start;flex-direction:column}.offer-grid{grid-template-columns:1fr}.plan-grid-four .plan-card{padding:22px}.pricing-heading{align-items:flex-start;flex-direction:column}}
