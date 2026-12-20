@@ -415,3 +415,19 @@ button:disabled{cursor:not-allowed;opacity:.58}
 .mega-feature p{margin:9px 0 15px!important}.mega-menu a:focus-visible{outline:3px solid #a98bff;outline-offset:3px}
 @media(max-width:760px){.mega-menu{grid-template-columns:1fr!important;gap:18px;padding:18px!important;max-height:78vh;overflow:auto}.mega-columns{grid-template-columns:1fr 1fr;gap:8px}.mega-columns a{padding:11px 9px}.mega-columns b{font-size:12px!important}.mega-columns small{font-size:10px!important}.mega-feature{display:block!important}}
 @media(max-width:420px){.mega-columns{grid-template-columns:1fr}}
+
+
+/* Zero-budget launch packages */
+.pricing-intro{max-width:760px;color:#e8e0fa;font-size:15px;line-height:1.8;margin:14px 0 20px}
+.zero-budget-packages .plan-card{display:flex;flex-direction:column;align-items:flex-start}
+.zero-budget-packages .plan-card h3{font-size:24px;line-height:1.2;margin:16px 0 8px}
+.zero-budget-packages .plan-card>p{min-height:66px;color:#696276}
+.zero-budget-packages .package-price{font-family:var(--font-display);font-size:23px;line-height:1.25;letter-spacing:-.045em;white-space:normal;color:#2a2046;margin:18px 0 5px}
+.zero-budget-packages .plan-period{display:block;min-height:40px;color:#777187}
+.zero-budget-packages .plan-button{width:100%;justify-content:center;min-height:48px;margin:12px 0 17px}
+.zero-budget-packages .plan-features{width:100%;margin-top:0}
+.zero-budget-packages .plan-features span{align-items:flex-start}
+.zero-budget-packages .plan-features svg{flex:none;margin-top:2px;color:#5caa8b}
+.pricing-hero .pricing-promises{margin-top:18px}
+@media(max-width:1050px){.zero-budget-packages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.zero-budget-packages{grid-template-columns:1fr}.zero-budget-packages .plan-card>p,.zero-budget-packages .plan-period{min-height:0}.pricing-intro{font-size:14px}}
