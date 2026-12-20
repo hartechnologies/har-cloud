@@ -148,3 +148,71 @@ body{background:#fff;color:var(--ink);font-family:'DM Sans',sans-serif}
  .section{padding:76px 0}.pricing-hero{padding:52px 0 36px}.pricing-content{padding:48px 0 58px}.pricing-heading h2,.compare-heading h2{font-size:34px}.plan-grid-four{grid-template-columns:1fr}.offer-strip{padding:20px}.offer-grid{grid-template-columns:1fr}
  .portal{grid-template-columns:1fr}.portal-side{min-height:auto;padding:14px 15px;position:sticky;top:0;z-index:20;background:#1b1044}.portal-side .brand{margin-bottom:12px}.portal-label{margin:6px 9px 6px}.portal-side .side-link{display:inline-flex;width:auto;padding:9px 10px;margin-right:4px;font-size:10px}.portal-side .side-bottom{display:flex;align-items:center;gap:8px;margin-top:8px}.portal-side .user-chip{display:none}.portal-main{padding:22px 15px}.portal-top{align-items:flex-start;gap:12px}.portal-top h1{font-size:28px}.account-email{max-width:52%;overflow-wrap:anywhere;font-size:8px}.welcome-card{padding:23px;min-height:145px}.welcome-card h2{font-size:26px}.welcome-cloud{width:58px;height:58px}.welcome-cloud svg{width:32px}.stats-grid{grid-template-columns:1fr;gap:10px}.stat-card{padding:16px 19px}.stat-card b{font-size:27px}.panel{padding:18px 16px}.panel-head{gap:10px;align-items:flex-start}.panel-head h3{font-size:14px}
 }
+
+
+/* H.A.R. CLOUD — refined typography system */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;750;800&family=Manrope:wght@400;500;600;650;700;750;800&display=swap');
+:root{
+  --font-body:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-display:'Manrope','Inter',sans-serif;
+}
+html,body,button,input,select,textarea{font-family:var(--font-body)}
+body{font-size:15px;font-weight:450;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+p{font-size:14px;line-height:1.75;letter-spacing:-.012em}
+h1,h2,h3,h4,h5,h6{font-family:var(--font-display);font-weight:750;letter-spacing:-.045em;text-wrap:balance}
+.brand{font-family:var(--font-display);font-size:19px;font-weight:800;letter-spacing:-.055em}
+.nav-links,.nav-item{font-size:13px;font-weight:600;letter-spacing:-.015em}
+.nav-login,.nav-signup{font-size:12px;font-weight:700;letter-spacing:-.01em}
+.hero-kicker,.section-index,.announcement,.plan-badge,.article-category,.offer-tag{font-weight:750;letter-spacing:.13em}
+.hero-content h1{font-family:var(--font-display);font-size:clamp(60px,7.5vw,100px);font-weight:800;line-height:1.015;letter-spacing:-.075em}
+.hero-content>p{font-size:16px;font-weight:450;line-height:1.8;letter-spacing:-.02em}
+.domain-search input{font-size:15px;font-weight:500;letter-spacing:-.015em}
+.domain-search button{font-size:13px;font-weight:750;letter-spacing:-.01em}
+.hero-primary,.hero-secondary,.command-actions button{font-size:13px;font-weight:750;letter-spacing:-.015em}
+.hero-trust{font-size:11px;font-weight:550;letter-spacing:-.01em}
+.section-top h2,.faq-layout h2,.platform-copy h2,.about-layout h2,.closing-content h2{
+  font-family:var(--font-display);font-weight:800;letter-spacing:-.065em;line-height:1.08
+}
+.section-top>p,.platform-copy>p,.about-layout>div>p{font-size:14px;font-weight:450;line-height:1.85}
+.service-card h3{font-family:var(--font-display);font-size:24px;font-weight:750;letter-spacing:-.045em}
+.service-card p,.capability p,.article-copy p{font-size:13px;font-weight:450;line-height:1.8}
+.service-tags span{font-size:10px;font-weight:600;letter-spacing:-.01em}
+.capability h3{font-family:var(--font-display);font-size:17px;font-weight:750;letter-spacing:-.035em}
+.article-copy h3{font-family:var(--font-display);font-size:18px;font-weight:750;line-height:1.4;letter-spacing:-.04em}
+.article-category{font-size:9px}
+.faq-item>button{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:-.025em}
+.faq-item>p{font-size:13px;line-height:1.8}
+.pricing-heading h2,.compare-heading h2,.pricing-hero h2{font-family:var(--font-display);font-weight:800;letter-spacing:-.065em}
+.plan-grid-four .plan-card h3{font-family:var(--font-display);font-weight:800;letter-spacing:-.045em}
+.plan-grid-four .plan-card>p{font-size:13px;line-height:1.7}
+.plan-grid-four .plan-price{font-family:var(--font-display);font-size:29px;font-weight:800;letter-spacing:-.055em}
+.plan-period,.plan-renewal{font-size:11px;font-weight:500;line-height:1.6}
+.plan-button{font-size:12px;font-weight:750;letter-spacing:-.01em}
+.plan-features span{font-size:11px;font-weight:550;line-height:1.55}
+.offer-strip b{font-family:var(--font-display);font-size:19px;font-weight:800;letter-spacing:-.035em}
+.offer-strip p,.offer-grid p{font-size:12px;line-height:1.75}
+.offer-grid h3{font-family:var(--font-display);font-size:16px;font-weight:750;letter-spacing:-.035em}
+.billing-note,.pricing-disclaimer,.pricing-source{font-size:11px;line-height:1.75}
+.portal-top h1{font-family:var(--font-display);font-size:36px;font-weight:800;letter-spacing:-.055em}
+.portal-top .eyebrow{font-size:10px;font-weight:750;letter-spacing:.12em}
+.welcome-card h2{font-family:var(--font-display);font-size:34px;font-weight:800;letter-spacing:-.055em}
+.welcome-card p{font-size:13px;font-weight:500;line-height:1.7}
+.stat-card span,.stat-card small{font-size:11px;font-weight:550}
+.stat-card b{font-family:var(--font-display);font-size:34px;font-weight:800;letter-spacing:-.05em}
+.panel-head h3{font-family:var(--font-display);font-size:18px;font-weight:750;letter-spacing:-.035em}
+.panel,.panel p,.panel label,.panel input,.panel select,.panel textarea{font-size:13px}
+.side-link{font-size:13px;font-weight:600;letter-spacing:-.015em}
+.portal-foot{font-size:11px;font-weight:500}
+.auth-modal h2{font-family:var(--font-display);font-weight:800;letter-spacing:-.055em}
+.auth-modal p,.auth-modal label{font-size:13px;line-height:1.7}
+.auth-form input{font-size:14px;font-weight:500}
+button{font-weight:650}
+@media(max-width:700px){
+ .hero-content h1{font-size:clamp(48px,11.5vw,70px);letter-spacing:-.065em;line-height:1.03}
+ .hero-content>p{font-size:14px;line-height:1.75}
+ .section-top h2,.faq-layout h2,.platform-copy h2,.about-layout h2{letter-spacing:-.055em}
+ .service-card h3{font-size:22px}
+ .portal-top h1{font-size:29px}
+ .welcome-card h2{font-size:27px}
+ .plan-grid-four .plan-price{font-size:29px}
+}
