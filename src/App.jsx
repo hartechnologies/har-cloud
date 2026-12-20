@@ -115,7 +115,7 @@ function AuthPanel({ onClose, initialMode = 'signin' }) {
   </div>;
 }
 
-function Dashboard({ session, onSignOut }) {
+function Dashboard({ session, onSignOut, selectedPlan = null }) {
   const [profile, setProfile] = useState(null);
   const [orders, setOrders] = useState([]);
   const [servicesList, setServicesList] = useState([]);
@@ -127,22 +127,45 @@ function Dashboard({ session, onSignOut }) {
   const [category, setCategory] = useState('general');
   const [ticketMessage, setTicketMessage] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [enquiries, setEnquiries] = useState([]);
+  const [showEnquiry, setShowEnquiry] = useState(Boolean(selectedPlan));
+  const [enquiryCategory, setEnquiryCategory] = useState(selectedPlan?.category || 'Websites');
+  const [enquiryPlan, setEnquiryPlan] = useState(selectedPlan?.plan || 'General enquiry');
+  const [enquiryDetails, setEnquiryDetails] = useState('');
+  const [enquiryContact, setEnquiryContact] = useState('');
+  const [enquiryBusy, setEnquiryBusy] = useState(false);
 
   async function load() {
     setLoading(true);
     const uid = session.user.id;
-    const [p,o,s,t] = await Promise.all([
+    const [p,o,s,t,enq] = await Promise.all([
       supabase.from('profiles').select('full_name,phone,role').eq('id',uid).maybeSingle(),
       supabase.from('orders').select('id,status,total_minor,currency,created_at').eq('customer_id',uid).order('created_at',{ascending:false}).limit(10),
       supabase.from('hosting_services').select('id,service_name,status,domain_name,renews_at').eq('customer_id',uid).order('created_at',{ascending:false}).limit(10),
-      supabase.from('support_tickets').select('id,subject,category,priority,status,created_at').eq('customer_id',uid).order('created_at',{ascending:false}).limit(10)
+      supabase.from('support_tickets').select('id,subject,category,priority,status,created_at').eq('customer_id',uid).order('created_at',{ascending:false}).limit(10),
+      supabase.from('service_enquiries').select('id,service_category,plan_name,status,created_at').eq('customer_id',uid).order('created_at',{ascending:false}).limit(10)
     ]);
-    setProfile(p.data); setOrders(o.data||[]); setServicesList(s.data||[]); setTickets(t.data||[]);
-    const errors = [p.error,o.error,s.error,t.error].filter(Boolean);
+    setProfile(p.data); setOrders(o.data||[]); setServicesList(s.data||[]); setTickets(t.data||[]); setEnquiries(enq.data||[]);
+    const errors = [p.error,o.error,s.error,t.error,enq.error].filter(Boolean);
     if(errors.length) setFeedback(errors[0].message);
     setLoading(false);
   }
   useEffect(()=>{ load(); },[session.user.id]);
+
+  async function createEnquiry(e) {
+    e.preventDefault(); setEnquiryBusy(true); setFeedback('');
+    const { error } = await supabase.from('service_enquiries').insert({
+      customer_id: session.user.id,
+      service_category: enquiryCategory,
+      plan_name: enquiryPlan,
+      project_details: enquiryDetails,
+      preferred_contact: enquiryContact || null
+    });
+    setEnquiryBusy(false);
+    if(error){setFeedback(error.message);return;}
+    setFeedback('Your plan enquiry has been sent successfully.');
+    setEnquiryDetails(''); setEnquiryContact(''); setShowEnquiry(false); setActiveTab('enquiries'); load();
+  }
 
   async function createTicket(e) {
     e.preventDefault(); setFeedback('');
@@ -154,7 +177,7 @@ function Dashboard({ session, onSignOut }) {
     setSubject('');setTicketMessage('');setShowTicket(false);load();
   }
 
-  const tabs = [{id:'overview',label:'Overview',icon:LayoutDashboard},{id:'services',label:'My services',icon:Server},{id:'tickets',label:'Support',icon:LifeBuoy}];
+  const tabs = [{id:'overview',label:'Overview',icon:LayoutDashboard},{id:'services',label:'My services',icon:Server},{id:'tickets',label:'Support',icon:LifeBuoy},{id:'enquiries',label:'Plan enquiries',icon:BookOpen}];
   return <div className="portal">
     <aside className="portal-side"><Brand/><div className="portal-label">CUSTOMER AREA</div>{tabs.map(({id,label,icon:Icon})=><button key={id} className={activeTab===id?'side-link active':'side-link'} onClick={()=>setActiveTab(id)}><Icon size={17}/>{label}</button>)}<div className="side-bottom"><div className="user-chip"><UserRound size={17}/><span>{profile?.full_name||session.user.email}</span></div><button className="side-link" onClick={onSignOut}><LogOut size={17}/>Sign out</button></div></aside>
     <section className="portal-main">
@@ -163,10 +186,12 @@ function Dashboard({ session, onSignOut }) {
       {loading ? <div className="loading">Loading your account…</div> : <>
         {activeTab==='overview' && <><div className="welcome-card"><div><div className="eyebrow">YOUR ACCOUNT</div><h2>Welcome{profile?.full_name ? ', '+profile.full_name.split(' ')[0] : ''}.</h2><p>Manage your services and get help from the H.A.R. CLOUD team.</p></div><div className="welcome-cloud"><Cloud size={48}/></div></div><div className="stats-grid"><div className="stat-card"><span>Orders</span><b>{orders.length}</b><small>Recent orders</small></div><div className="stat-card"><span>Services</span><b>{servicesList.length}</b><small>Hosting services</small></div><div className="stat-card"><span>Support tickets</span><b>{tickets.length}</b><small>Recent requests</small></div></div><div className="panel"><div className="panel-head"><h3>Recent orders</h3><button onClick={()=>setActiveTab('services')}>View services <ArrowRight size={15}/></button></div>{orders.length ? <DataRows rows={orders} type="orders"/> : <Empty text="No orders yet. Live checkout will appear here after payment and provider integrations are enabled."/>}</div></>}
         {activeTab==='services' && <div className="panel"><div className="panel-head"><h3>Your hosting services</h3></div>{servicesList.length ? <DataRows rows={servicesList} type="services"/> : <Empty text="You do not have any hosting services yet. Provider-backed provisioning is being prepared."/>}</div>}
-        {activeTab==='tickets' && <div className="panel"><div className="panel-head"><h3>Support requests</h3><button className="primary small" onClick={()=>setShowTicket(true)}><Plus size={15}/> New ticket</button></div>{tickets.length ? <DataRows rows={tickets} type="tickets"/> : <Empty text="No support requests yet. Open a ticket if you need assistance."/>}</div>}
+        {activeTab==='enquiries' && <div className="panel"><div className="panel-head"><h3>Your plan enquiries</h3><button className="primary small" onClick={()=>setShowEnquiry(true)}><Plus size={15}/> New enquiry</button></div>{enquiries.length ? <div className="data-rows">{enquiries.map(row=><div className="data-row" key={row.id}><div><b>{row.plan_name} · {row.service_category}</b><small>{new Date(row.created_at).toLocaleDateString()}</small></div><span className="status-pill">{row.status}</span></div>)}</div> : <Empty text="No plan enquiries yet. Send a request and our team can review your requirements."/>}</div>}
+      {activeTab==='tickets' && <div className="panel"><div className="panel-head"><h3>Support requests</h3><button className="primary small" onClick={()=>setShowTicket(true)}><Plus size={15}/> New ticket</button></div>{tickets.length ? <DataRows rows={tickets} type="tickets"/> : <Empty text="No support requests yet. Open a ticket if you need assistance."/>}</div>}
       </>}
       <div className="portal-foot">H.A.R. CLOUD · Powering Your Digital World.</div>
     </section>
+    {showEnquiry && <div className="modal-backdrop"><section className="auth-modal ticket-modal"><button className="modal-close" onClick={()=>setShowEnquiry(false)}><X size={20}/></button><div className="eyebrow">H.A.R. CLOUD / PLAN ENQUIRY</div><h2>Tell us what you need.</h2><p className="muted">This sends a request to your customer account. It does not charge you or activate a service.</p><form className="auth-form" onSubmit={createEnquiry}><label>Service category<select value={enquiryCategory} onChange={e=>setEnquiryCategory(e.target.value)}>{['Websites','Ecommerce','Domains','AI tools','VPS hosting','Business email','Security'].map(v=><option key={v}>{v}</option>)}</select></label><label>Plan<select value={enquiryPlan} onChange={e=>setEnquiryPlan(e.target.value)}>{['Starter','Business','Cloud Pro','General enquiry'].map(v=><option key={v}>{v}</option>)}</select></label><label>What are you looking to build?<textarea value={enquiryDetails} onChange={e=>setEnquiryDetails(e.target.value)} required minLength={10} maxLength={3000} rows={4} placeholder="Tell us about your website, domain or server requirements…"/></label><label>Preferred contact (optional)<input value={enquiryContact} onChange={e=>setEnquiryContact(e.target.value)} placeholder="Phone or WhatsApp"/></label><button className="primary full" disabled={enquiryBusy}>{enquiryBusy?'Sending…':'Send enquiry'} <ArrowRight size={16}/></button></form></section></div>}
     {showTicket && <div className="modal-backdrop"><section className="auth-modal ticket-modal"><button className="modal-close" onClick={()=>setShowTicket(false)}><X size={20}/></button><div className="eyebrow">CUSTOMER SUPPORT</div><h2>Open a support ticket</h2><form className="auth-form" onSubmit={createTicket}><label>Subject<input value={subject} onChange={e=>setSubject(e.target.value)} required maxLength={140}/></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option value="general">General</option><option value="domains">Domains</option><option value="hosting">Web hosting</option><option value="billing">Billing</option><option value="technical">Technical support</option></select></label><label>How can we help?<textarea value={ticketMessage} onChange={e=>setTicketMessage(e.target.value)} required rows={5}/></label><button className="primary full">Submit ticket <ArrowRight size={16}/></button></form></section></div>}
   </div>;
 }
@@ -192,6 +217,7 @@ function App() {
   const [pricingCategory, setPricingCategory] = useState('Websites');
   const [domainQuery, setDomainQuery] = useState('');
   const [domainMessage, setDomainMessage] = useState('');
+  const [pendingPlan, setPendingPlan] = useState(null);
 
   useEffect(()=>{
     if(!supabaseReady) return;
@@ -202,7 +228,7 @@ function App() {
 
   function openAuth(mode='signin') { setAuthMode(mode); setAuthOpen(true); setMobileMenu(false); }
   async function signOut(){await supabase.auth.signOut();setSession(null);}
-  if(session) return <Dashboard session={session} onSignOut={signOut}/>;
+  if(session) return <Dashboard session={session} onSignOut={signOut} selectedPlan={pendingPlan}/>;
 
   return <main id="top" className="site-shell">
     <div className="announcement"><span className="announcement-dot"/> THE DIGITAL FOUNDATION FOR WHAT'S NEXT <a href="#platform">Explore the platform <ArrowUpRight size={13}/></a></div>
@@ -242,7 +268,7 @@ function App() {
     <section className="intro-strip"><div className="wrap intro-inner"><div className="intro-mark"><Cloud size={22}/></div><p><b>One foundation. More possibilities.</b> Start with the essentials and build from there.</p><a href="#platform">Discover the platform <ArrowRight size={15}/></a></div></section>
 
     <section className="pricing-hero" id="pricing"><div className="wrap"><span className="section-index light">H.A.R. CLOUD / PLANS</span><h2>Plans &amp; pricing</h2><div className="pricing-promises"><span><ShieldCheck size={14}/> Transparent plans</span><span><Headphones size={14}/> Customer support</span><span><LockKeyhole size={14}/> Secure account access</span></div><div className="pricing-categories">{['Websites','Ecommerce','Domains','AI tools','VPS hosting','Business email','Security'].map(cat=><button className={pricingCategory===cat?'selected':''} onClick={()=>setPricingCategory(cat)} key={cat}>{cat}</button>)}</div></div></section>
-    <section className="pricing-content"><div className="wrap"><div className="pricing-heading"><div><span className="section-index">CHOOSE YOUR STARTING POINT</span><h2>{pricingCategory}</h2><p>Explore the service options designed for your next step.</p></div><span className="launch-label">LIVE PROVIDER PRICING COMING SOON</span></div><div className="plan-grid">{[{name:'Starter',desc:'A simple starting point for a new website.',features:['Website hosting foundation','SSL-ready setup','Customer workspace access','Support ticket access']},{name:'Business',desc:'More room for a growing online presence.',features:['Expanded hosting options','Business-focused setup','Service management workspace','Priority support workflow']},{name:'Cloud Pro',desc:'Flexible infrastructure for advanced projects.',features:['VPS and cloud-ready services','More configuration flexibility','Infrastructure management','Technical support workflow']}].map((plan,i)=><article className={i===1?'plan-card featured':'plan-card'} key={plan.name}><div className="plan-badge">{i===1?'POPULAR CHOICE':'H.A.R. CLOUD PLAN'}</div><h3>{plan.name}</h3><p>{plan.desc}</p><div className="plan-price">Coming soon</div><small className="plan-period">Provider-backed pricing will be published after launch.</small><button className={i===1?'plan-button purple':'plan-button'} onClick={()=>openAuth('signup')}>Get started <ArrowRight size={15}/></button><div className="plan-features">{plan.features.map(f=><span key={f}><CheckCircle2 size={15}/>{f}</span>)}</div></article>)}</div><div className="compare-heading"><span className="section-index">COMPARE OPTIONS</span><h2>Find the right foundation.</h2><p>See the service capabilities planned for each H.A.R. CLOUD tier.</p></div><div className="compare-table-wrap"><table className="compare-table"><thead><tr><th>Features</th><th>Starter</th><th>Business</th><th>Cloud Pro</th></tr></thead><tbody>{[['Customer workspace','Included','Included','Included'],['SSL-ready setup','Included','Included','Included'],['Website hosting','Starter options','Expanded options','Advanced options'],['Domain management','Planned','Planned','Planned'],['VPS infrastructure','—','Optional','Planned'],['Support tickets','Included','Included','Included'],['Automated provisioning','In development','In development','In development']].map(row=><tr key={row[0]}>{row.map((cell,i)=><td key={i}>{i===0?<b>{cell}</b>:cell==='Included'?<CheckCircle2 className="compare-check" size={16}/>:cell}</td>)}</tr>)}</tbody></table></div><p className="pricing-disclaimer">These are planned service tiers, not currently purchasable packages. Final prices, quotas and provider-backed features will be shown once integrations are live.</p></div></section>
+    <section className="pricing-content"><div className="wrap"><div className="pricing-heading"><div><span className="section-index">CHOOSE YOUR STARTING POINT</span><h2>{pricingCategory}</h2><p>Explore the service options designed for your next step.</p></div><span className="launch-label">LIVE PROVIDER PRICING COMING SOON</span></div><div className="plan-grid">{[{name:'Starter',desc:'A simple starting point for a new website.',features:['Website hosting foundation','SSL-ready setup','Customer workspace access','Support ticket access']},{name:'Business',desc:'More room for a growing online presence.',features:['Expanded hosting options','Business-focused setup','Service management workspace','Priority support workflow']},{name:'Cloud Pro',desc:'Flexible infrastructure for advanced projects.',features:['VPS and cloud-ready services','More configuration flexibility','Infrastructure management','Technical support workflow']}].map((plan,i)=><article className={i===1?'plan-card featured':'plan-card'} key={plan.name}><div className="plan-badge">{i===1?'POPULAR CHOICE':'H.A.R. CLOUD PLAN'}</div><h3>{plan.name}</h3><p>{plan.desc}</p><div className="plan-price">Coming soon</div><small className="plan-period">Provider-backed pricing will be published after launch.</small><button className={i===1?'plan-button purple':'plan-button'} onClick={()=>{setPendingPlan({category:pricingCategory,plan:plan.name});openAuth('signup')}}>Request this plan <ArrowRight size={15}/></button><div className="plan-features">{plan.features.map(f=><span key={f}><CheckCircle2 size={15}/>{f}</span>)}</div></article>)}</div><div className="compare-heading"><span className="section-index">COMPARE OPTIONS</span><h2>Find the right foundation.</h2><p>See the service capabilities planned for each H.A.R. CLOUD tier.</p></div><div className="compare-table-wrap"><table className="compare-table"><thead><tr><th>Features</th><th>Starter</th><th>Business</th><th>Cloud Pro</th></tr></thead><tbody>{[['Customer workspace','Included','Included','Included'],['SSL-ready setup','Included','Included','Included'],['Website hosting','Starter options','Expanded options','Advanced options'],['Domain management','Planned','Planned','Planned'],['VPS infrastructure','—','Optional','Planned'],['Support tickets','Included','Included','Included'],['Automated provisioning','In development','In development','In development']].map(row=><tr key={row[0]}>{row.map((cell,i)=><td key={i}>{i===0?<b>{cell}</b>:cell==='Included'?<CheckCircle2 className="compare-check" size={16}/>:cell}</td>)}</tr>)}</tbody></table></div><p className="pricing-disclaimer">These are planned service tiers, not currently purchasable packages. Final prices, quotas and provider-backed features will be shown once integrations are live.</p></div></section>
     <section className="section services-section" id="services"><div className="wrap"><div className="section-top"><div><span className="section-index">01 — OUR SERVICES</span><h2>Everything you need<br/><em>to get online.</em></h2></div><p>Explore the digital essentials and choose the foundation that fits your project.</p></div><div className="service-grid">{services.map(({icon:Icon,...svc})=><article className="service-card" key={svc.number}><div className="service-card-top"><span>{svc.number} / SERVICE</span><div className="service-icon"><Icon size={24}/></div></div><h3>{svc.title}</h3><p>{svc.text}</p><div className="service-tags">{svc.tags.map(tag=><span key={tag}>{tag}</span>)}</div><a href="#pricing">Explore plans <ArrowUpRight size={15}/></a></article>)}</div></div></section>
 
     <section className="platform-section" id="platform"><div className="wrap platform-layout"><div className="platform-copy"><span className="section-index light">02 — THE CUSTOMER EXPERIENCE</span><h2>Your digital life.<br/><em>In one workspace.</em></h2><p>We’re building a simpler way to manage the services behind your online presence. Your customer workspace brings account information, orders, services and support into one place.</p><button className="light-cta" onClick={()=>openAuth('signup')}>Create your workspace <ArrowRight size={17}/></button><div className="platform-mini"><span><CheckCircle2 size={15}/> Customer account</span><span><CheckCircle2 size={15}/> Service overview</span><span><CheckCircle2 size={15}/> Support requests</span></div></div><div className="dashboard-visual"><div className="dash-window"><div className="dash-bar"><span/><span/><span/><b>H.A.R. CLOUD / WORKSPACE</b></div><div className="dash-body"><aside><div className="dash-logo"><Cloud size={17}/></div><i/><i/><i/><i/></aside><div className="dash-content"><div className="dash-welcome"><small>YOUR DIGITAL FOUNDATION</small><b>Everything in its place.</b><span>Manage your cloud services from one view.</span></div><div className="dash-metrics"><div><small>ACCOUNT</small><b><UserRound size={15}/> Profile</b></div><div><small>SERVICES</small><b><Server size={15}/> Overview</b></div><div><small>SUPPORT</small><b><LifeBuoy size={15}/> Help desk</b></div></div><div className="dash-chart"><div><b>Service activity</b><small>WORKSPACE PREVIEW</small></div><div className="chart-bars"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div></div></div></div></div><div className="dash-float float-secure"><ShieldCheck size={16}/> Protected access</div><div className="dash-float float-cloud"><Cloud size={17}/> Cloud workspace</div></div></div></section>
