@@ -138,19 +138,30 @@ function Dashboard({ session, onSignOut, selectedPlan = null }) {
   async function load() {
     setLoading(true);
     const uid = session.user.id;
-    const [p,o,s,t,enq] = await Promise.all([
-      supabase.from('profiles').select('full_name,phone,role').eq('id',uid).maybeSingle(),
+    const { data: p, error: profileError } = await supabase.from('profiles').select('full_name,phone,role').eq('id',uid).maybeSingle();
+    const staff = p?.role === 'admin' || p?.role === 'support';
+    const enquiryQuery = supabase.from('service_enquiries').select('id,customer_id,service_category,plan_name,project_details,preferred_contact,status,internal_notes,created_at').order('created_at',{ascending:false}).limit(staff ? 100 : 10);
+    if (!staff) enquiryQuery.eq('customer_id',uid);
+    const [o,s,t,enq] = await Promise.all([
       supabase.from('orders').select('id,status,total_minor,currency,created_at').eq('customer_id',uid).order('created_at',{ascending:false}).limit(10),
       supabase.from('hosting_services').select('id,service_name,status,domain_name,renews_at').eq('customer_id',uid).order('created_at',{ascending:false}).limit(10),
       supabase.from('support_tickets').select('id,subject,category,priority,status,created_at').eq('customer_id',uid).order('created_at',{ascending:false}).limit(10),
-      supabase.from('service_enquiries').select('id,service_category,plan_name,status,created_at').eq('customer_id',uid).order('created_at',{ascending:false}).limit(10)
+      enquiryQuery
     ]);
-    setProfile(p.data); setOrders(o.data||[]); setServicesList(s.data||[]); setTickets(t.data||[]); setEnquiries(enq.data||[]);
-    const errors = [p.error,o.error,s.error,t.error,enq.error].filter(Boolean);
+    setProfile(p); setOrders(o.data||[]); setServicesList(s.data||[]); setTickets(t.data||[]); setEnquiries(enq.data||[]);
+    const errors = [profileError,o.error,s.error,t.error,enq.error].filter(Boolean);
     if(errors.length) setFeedback(errors[0].message);
     setLoading(false);
   }
   useEffect(()=>{ load(); },[session.user.id]);
+
+  async function updateEnquiry(id, patch) {
+    setFeedback('');
+    const { error } = await supabase.from('service_enquiries').update(patch).eq('id',id);
+    if (error) { setFeedback(error.message); return; }
+    setFeedback('Enquiry updated.');
+    load();
+  }
 
   async function createEnquiry(e) {
     e.preventDefault(); setEnquiryBusy(true); setFeedback('');
@@ -177,16 +188,18 @@ function Dashboard({ session, onSignOut, selectedPlan = null }) {
     setSubject('');setTicketMessage('');setShowTicket(false);load();
   }
 
-  const tabs = [{id:'overview',label:'Overview',icon:LayoutDashboard},{id:'services',label:'My services',icon:Server},{id:'tickets',label:'Support',icon:LifeBuoy},{id:'enquiries',label:'Plan enquiries',icon:BookOpen}];
+  const isStaff = profile?.role === 'admin' || profile?.role === 'support';
+  const tabs = [{id:'overview',label:'Overview',icon:LayoutDashboard},{id:'services',label:'My services',icon:Server},{id:'tickets',label:'Support',icon:LifeBuoy},{id:'enquiries',label:'Plan enquiries',icon:BookOpen},...(isStaff?[{id:'admin',label:'Enquiry desk',icon:ShieldCheck}]:[])];
   return <div className="portal">
-    <aside className="portal-side"><Brand/><div className="portal-label">CUSTOMER AREA</div>{tabs.map(({id,label,icon:Icon})=><button key={id} className={activeTab===id?'side-link active':'side-link'} onClick={()=>setActiveTab(id)}><Icon size={17}/>{label}</button>)}<div className="side-bottom"><div className="user-chip"><UserRound size={17}/><span>{profile?.full_name||session.user.email}</span></div><button className="side-link" onClick={onSignOut}><LogOut size={17}/>Sign out</button></div></aside>
+    <aside className="portal-side"><Brand/><div className="portal-label">{isStaff ? 'STAFF WORKSPACE' : 'CUSTOMER AREA'}</div>{tabs.map(({id,label,icon:Icon})=><button key={id} className={activeTab===id?'side-link active':'side-link'} onClick={()=>setActiveTab(id)}><Icon size={17}/>{label}</button>)}<div className="side-bottom"><div className="user-chip"><UserRound size={17}/><span>{profile?.full_name||session.user.email}</span></div><button className="side-link" onClick={onSignOut}><LogOut size={17}/>Sign out</button></div></aside>
     <section className="portal-main">
       <header className="portal-top"><div><div className="eyebrow">H.A.R. CLOUD / CUSTOMER PORTAL</div><h1>{tabs.find(t=>t.id===activeTab)?.label}</h1></div><div className="account-email">{session.user.email}</div></header>
       {feedback && <div className="notice success"><CheckCircle2 size={16}/>{feedback}</div>}
       {loading ? <div className="loading">Loading your account…</div> : <>
         {activeTab==='overview' && <><div className="welcome-card"><div><div className="eyebrow">YOUR ACCOUNT</div><h2>Welcome{profile?.full_name ? ', '+profile.full_name.split(' ')[0] : ''}.</h2><p>Manage your services and get help from the H.A.R. CLOUD team.</p></div><div className="welcome-cloud"><Cloud size={48}/></div></div><div className="stats-grid"><div className="stat-card"><span>Orders</span><b>{orders.length}</b><small>Recent orders</small></div><div className="stat-card"><span>Services</span><b>{servicesList.length}</b><small>Hosting services</small></div><div className="stat-card"><span>Support tickets</span><b>{tickets.length}</b><small>Recent requests</small></div></div><div className="panel"><div className="panel-head"><h3>Recent orders</h3><button onClick={()=>setActiveTab('services')}>View services <ArrowRight size={15}/></button></div>{orders.length ? <DataRows rows={orders} type="orders"/> : <Empty text="No orders yet. Live checkout will appear here after payment and provider integrations are enabled."/>}</div></>}
         {activeTab==='services' && <div className="panel"><div className="panel-head"><h3>Your hosting services</h3></div>{servicesList.length ? <DataRows rows={servicesList} type="services"/> : <Empty text="You do not have any hosting services yet. Provider-backed provisioning is being prepared."/>}</div>}
-        {activeTab==='enquiries' && <div className="panel"><div className="panel-head"><h3>Your plan enquiries</h3><button className="primary small" onClick={()=>setShowEnquiry(true)}><Plus size={15}/> New enquiry</button></div>{enquiries.length ? <div className="data-rows">{enquiries.map(row=><div className="data-row" key={row.id}><div><b>{row.plan_name} · {row.service_category}</b><small>{new Date(row.created_at).toLocaleDateString()}</small></div><span className="status-pill">{row.status}</span></div>)}</div> : <Empty text="No plan enquiries yet. Send a request and our team can review your requirements."/>}</div>}
+        {activeTab==='admin' && isStaff && <div className="panel admin-enquiry-panel"><div className="panel-head"><div><h3>Incoming service enquiries</h3><p>Review customer requests and update their progress.</p></div><button onClick={load}><Activity size={15}/> Refresh</button></div>{enquiries.length ? <div className="admin-enquiry-list">{enquiries.map(row=><article className="admin-enquiry" key={row.id}><div className="admin-enquiry-top"><div><span className="eyebrow">{row.service_category} · {row.plan_name}</span><h3>Request {row.id.slice(0,8)}</h3><small>Customer {row.customer_id.slice(0,8)} · {new Date(row.created_at).toLocaleString()}</small></div><select aria-label="Enquiry status" value={row.status} onChange={e=>updateEnquiry(row.id,{status:e.target.value})}><option value="new">New</option><option value="reviewing">Reviewing</option><option value="quoted">Quoted</option><option value="closed">Closed</option></select></div><p className="admin-enquiry-details">{row.project_details}</p>{row.preferred_contact&&<p className="admin-contact"><b>Preferred contact:</b> {row.preferred_contact}</p>}<label className="admin-note-label">Internal notes<textarea defaultValue={row.internal_notes||''} rows={2} placeholder="Private notes for the H.A.R. CLOUD team…" onBlur={e=>{if(e.target.value!==(row.internal_notes||''))updateEnquiry(row.id,{internal_notes:e.target.value})}}/></label></article>)}</div>:<Empty text="No customer enquiries have arrived yet."/>}</div>}
+      {activeTab==='enquiries' && <div className="panel"><div className="panel-head"><h3>Your plan enquiries</h3><button className="primary small" onClick={()=>setShowEnquiry(true)}><Plus size={15}/> New enquiry</button></div>{enquiries.length ? <div className="data-rows">{enquiries.map(row=><div className="data-row" key={row.id}><div><b>{row.plan_name} · {row.service_category}</b><small>{new Date(row.created_at).toLocaleDateString()}</small></div><span className="status-pill">{row.status}</span></div>)}</div> : <Empty text="No plan enquiries yet. Send a request and our team can review your requirements."/>}</div>}
       {activeTab==='tickets' && <div className="panel"><div className="panel-head"><h3>Support requests</h3><button className="primary small" onClick={()=>setShowTicket(true)}><Plus size={15}/> New ticket</button></div>{tickets.length ? <DataRows rows={tickets} type="tickets"/> : <Empty text="No support requests yet. Open a ticket if you need assistance."/>}</div>}
       </>}
       <div className="portal-foot">H.A.R. CLOUD · Powering Your Digital World.</div>
