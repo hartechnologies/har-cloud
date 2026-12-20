@@ -286,3 +286,62 @@ button{font-weight:650}
  .panel-head h3{font-size:16px}
  .empty p{font-size:12px}
 }
+
+
+/* Accessibility and visibility correction — customer portal */
+.portal{color:#211b38!important}
+.portal-side{
+  background:#1b1044!important;
+  color:#fff!important;
+  border-right:1px solid #2e2059!important;
+}
+.portal-side .brand,
+.portal-side .brand b{color:#fff!important;opacity:1!important}
+.portal-side .brand b{color:#c7aaff!important}
+.portal-side .brand-mark{background:#39236b!important;color:#eadfff!important}
+.portal-side .portal-label{color:#c7b9e8!important;opacity:1!important}
+.portal-side .side-link,
+.portal-side button.side-link{
+  color:#e5def6!important;
+  background:transparent!important;
+  opacity:1!important;
+  font-size:13px!important;
+  font-weight:650!important;
+  line-height:1.4!important;
+  text-shadow:none!important;
+}
+.portal-side .side-link svg{color:#d3c4ff!important;opacity:1!important;flex:none}
+.portal-side .side-link.active,
+.portal-side button.side-link.active{
+  color:#fff!important;
+  background:#392765!important;
+  box-shadow:inset 3px 0 #c8f47a!important;
+}
+.portal-side .side-link.active svg{color:#fff!important}
+.portal-side .user-chip{color:#e4dcf5!important;opacity:1!important;font-size:12px!important}
+.portal-side .user-chip svg{color:#d3c4ff!important}
+.portal-side .side-bottom{border-top:1px solid #ffffff22;padding-top:12px;margin-top:auto}
+.portal-main{color:#211b38!important}
+.portal-top .eyebrow{color:#6542bd!important}
+.portal-top h1{color:#211b38!important}
+.account-email{color:#4c4564!important;background:#fff!important;border-color:#ded8eb!important}
+.welcome-card .eyebrow{color:#e4d8ff!important}
+.welcome-card h2{color:#fff!important}
+.welcome-card p{color:#f0eaff!important}
+.stat-card span{color:#514a66!important}
+.stat-card b{color:#211a3b!important}
+.stat-card small{color:#655f76!important}
+.panel-head h3,.data-row b{color:#29223f!important}
+.empty p{color:#5f5871!important}
+.data-row small,.portal-foot{color:#6d667f!important}
+.status-pill{color:#504961!important}
+.auth-modal,.auth-modal h2,.auth-modal label{color:#241d39!important}
+.auth-modal .muted{color:#655f74!important}
+.auth-form input,.auth-form select,.auth-form textarea{color:#211d38!important;background:#fff!important}
+@media(max-width:700px){
+ .portal-side{background:#1b1044!important}
+ .portal-side .portal-label{color:#c7b9e8!important}
+ .portal-side .side-link,.portal-side button.side-link{color:#e5def6!important}
+ .portal-side .side-link.active{color:#fff!important;background:#392765!important}
+ .portal-side .user-chip{color:#e4dcf5!important}
+}
