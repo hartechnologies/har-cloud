@@ -398,3 +398,20 @@ button:disabled{cursor:not-allowed;opacity:.58}
  .pricing-categories{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
  .pricing-categories button{white-space:nowrap;flex:none}
 }
+
+/* Accessible mega-navigation contrast and readable menu content */
+.mega-menu{background:#fff!important;color:#21183a!important;border:1px solid #e7e0f2!important;box-shadow:0 24px 70px rgba(28,15,67,.18)!important;grid-template-columns:minmax(170px,205px) minmax(0,1fr) minmax(190px,220px);gap:28px;padding:30px}
+.mega-side{border-right:1px solid #e9e3f1!important}
+.mega-side>b{color:#6842c5!important;font-size:10px!important;font-weight:800;letter-spacing:.14em!important}
+.mega-side>span,.mega-feature p{color:#625b70!important;font-size:12px!important;line-height:1.7!important}
+.mega-side>a,.mega-feature>a{color:#5732b8!important;font-size:12px!important;font-weight:750!important}
+.mega-columns{gap:24px}.mega-columns>div{gap:8px!important}
+.mega-columns a{padding:12px 13px;border-radius:10px;border:1px solid transparent;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.mega-columns a:hover,.mega-columns a:focus-visible{background:#f5f1ff;border-color:#e6ddfa;transform:translateX(2px);outline:none}
+.mega-columns b{color:#21183a!important;font-size:13px!important;font-weight:750!important;line-height:1.4}
+.mega-columns small{color:#686174!important;font-size:11px!important;line-height:1.6!important}
+.mega-feature{background:linear-gradient(145deg,#f4f0ff,#faf8ff)!important;border:1px solid #e8e0f7!important;border-radius:14px!important;padding:20px!important}
+.mega-feature>svg{color:#7048cf!important}.mega-feature>b{color:#21183a!important;font-size:14px!important;font-weight:800!important;line-height:1.4}
+.mega-feature p{margin:9px 0 15px!important}.mega-menu a:focus-visible{outline:3px solid #a98bff;outline-offset:3px}
+@media(max-width:760px){.mega-menu{grid-template-columns:1fr!important;gap:18px;padding:18px!important;max-height:78vh;overflow:auto}.mega-columns{grid-template-columns:1fr 1fr;gap:8px}.mega-columns a{padding:11px 9px}.mega-columns b{font-size:12px!important}.mega-columns small{font-size:10px!important}.mega-feature{display:block!important}}
+@media(max-width:420px){.mega-columns{grid-template-columns:1fr}}
