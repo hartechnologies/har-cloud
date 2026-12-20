@@ -262,8 +262,8 @@ function App() {
 
   function handleDomainSearch(e) {
     e.preventDefault();
-    const raw = domainQuery.trim().toLowerCase().replace(/^https?:\\/\\//, '').replace(/^www\\./, '').replace(/\\/$/, '');
-    const domainPattern = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,}$/;
+    const raw = domainQuery.trim().toLowerCase().replace(/^www\./, '').replace(/\/$/, '');
+    const domainPattern = /^[a-z0-9.-]+$/;
     if (!raw || !domainPattern.test(raw)) {
       setDomainMessage('Enter a complete domain name, such as yourbrand.com.');
       return;
